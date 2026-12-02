@@ -1,0 +1,53 @@
+"""Render one AI Town episode to a 1080x1920 MP4.
+Usage: python3 render.py day.json out.mp4 [screenshot.png]
+day.json = {"state": {...}, "messages": [{"day","seq","from","to","text"}, ...]}
+"""
+import json, sys, os, subprocess, tempfile, shutil
+from playwright.sync_api import sync_playwright
+
+here = os.path.dirname(os.path.abspath(__file__))
+data = json.load(open(sys.argv[1]))
+out = sys.argv[2]
+shot = sys.argv[3] if len(sys.argv) > 3 else None
+
+# Keep the episode 30-45 s (owner request): replay shows each message for
+# max(3.2, min(7, 1.6 + 0.045*chars)) s, plus ~5 s of intro/end card.
+# Keep today's story messages in order until ~38 s of messages; the rest stay on the page only.
+_day = (data.get("state") or {}).get("day", 1)
+_msgs = sorted([m for m in data.get("messages", []) if m.get("day") == _day], key=lambda m: m.get("seq", 0))
+_kept, _t = [], 0.0
+for _m in _msgs:
+    _d = max(3.2, min(7.0, 1.6 + 0.045 * len(str(_m.get("text", "")))))
+    if _kept and _t + _d > 38.0:
+        break
+    _kept.append(_m); _t += _d
+data["messages"] = _kept
+print(f"episode: {len(_kept)}/{len(_msgs)} messages, about {_t + 5:.0f}s")
+
+html = open(os.path.join(here, "index.html")).read()
+inject = "<script>window.TOWN_DATA=" + json.dumps(data).replace("<", "\\u003c") + "</script>"
+html = html.replace("<script>\n{", inject + "\n<script>\n{", 1)
+tmp = tempfile.mkdtemp()
+page_path = os.path.join(tmp, "town.html")
+open(page_path, "w").write(html)
+
+W, H = 1080, 1920
+with sync_playwright() as p:
+    exe = shutil.which("google-chrome") or shutil.which("chromium")
+    b = p.chromium.launch(executable_path=exe, args=["--autoplay-policy=no-user-gesture-required"])
+    ctx = b.new_context(viewport={"width": W, "height": H}, record_video_dir=tmp,
+                        record_video_size={"width": W, "height": H})
+    pg = ctx.new_page()
+    pg.goto("file://" + page_path + "#replay")
+    pg.wait_for_timeout(2500)
+    if shot:
+        pg.screenshot(path=shot)
+    pg.wait_for_function("window.__done===true", timeout=240000, polling=500)
+    video = pg.video.path()
+    ctx.close(); b.close()
+
+subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", video,
+                "-f", "lavfi", "-i", "anullsrc=r=44100:cl=stereo", "-shortest",
+                "-vf", "fps=30,format=yuv420p", "-c:v", "libx264", "-preset", "veryfast", "-crf", "20",
+                "-c:a", "aac", "-movflags", "+faststart", out], check=True)
+print("wrote", out)

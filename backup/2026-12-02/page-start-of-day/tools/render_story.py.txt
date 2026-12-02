@@ -1,0 +1,36 @@
+"""Render a caption-style story Short (1080x1920 MP4), optionally narrated.
+Usage: python3 render_story.py story.json out.mp4
+story.json = {"theme": "scary"|"space"|"brand", "tag": "...", "title": "...", "text": "full script", "outro": "...", "audio": "optional narration.wav"}
+With "audio", captions are timed to the narration and the voice is mixed in (starts after the 2.6 s title card).
+Needs story.html in the same folder, playwright + google-chrome + ffmpeg.
+"""
+import json, sys, os, subprocess, tempfile, shutil
+from playwright.sync_api import sync_playwright
+here = os.path.dirname(os.path.abspath(__file__))
+data = json.load(open(sys.argv[1])); out = sys.argv[2]
+audio = data.get("audio")
+if audio and os.path.exists(audio):
+    dur = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", audio], capture_output=True, text=True).stdout.strip() or 0)
+    if dur > 0: data["speechMs"] = int(dur * 1000)
+else:
+    audio = None
+html = open(os.path.join(here, "story.html")).read()
+html = html.replace("<script>\n{", "<script>window.STORY=" + json.dumps(data).replace("<", "\\u003c") + "</script>\n<script>\n{", 1)
+tmp = tempfile.mkdtemp(); page = os.path.join(tmp, "s.html"); open(page, "w").write(html)
+with sync_playwright() as p:
+    b = p.chromium.launch(executable_path=shutil.which("google-chrome") or shutil.which("chromium"))
+    ctx = b.new_context(viewport={"width": 1080, "height": 1920}, record_video_dir=tmp, record_video_size={"width": 1080, "height": 1920})
+    pg = ctx.new_page(); pg.goto("file://" + page)
+    pg.wait_for_function("window.__done===true", timeout=300000, polling=500)
+    v = pg.video.path(); ctx.close(); b.close()
+if audio:
+    cmd = ["ffmpeg", "-y", "-loglevel", "error", "-i", v, "-i", audio,
+           "-filter_complex", "[1:a]adelay=2600|2600,apad[a]", "-map", "0:v", "-map", "[a]", "-shortest",
+           "-vf", "fps=30,format=yuv420p", "-c:v", "libx264", "-preset", "veryfast", "-crf", "21",
+           "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart", out]
+else:
+    cmd = ["ffmpeg", "-y", "-loglevel", "error", "-i", v, "-f", "lavfi", "-i", "anullsrc=r=44100:cl=stereo", "-shortest",
+           "-vf", "fps=30,format=yuv420p", "-c:v", "libx264", "-preset", "veryfast", "-crf", "21",
+           "-c:a", "aac", "-movflags", "+faststart", out]
+subprocess.run(cmd, check=True)
+print("wrote", out, "(narrated)" if audio else "(silent)")

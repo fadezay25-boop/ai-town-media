@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Story Short</title>
+<style>
+/* VOICE: campfire storytelling, one line at a time
+   IDEA: words appearing out of the dark like a voice in the room
+   PICTURE: full-bleed animated night (fog for scary, stars for space) behind huge captions
+   COLOUR and TYPE: near-black ground, theme accent (blood red or nebula violet), heavy sans captions
+   LAYOUT: title card, captions centered, end card */
+*{box-sizing:border-box;margin:0}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#07060d;color:#fff;font-family:"DejaVu Sans",Arial,sans-serif}
+canvas{position:fixed;inset:0}
+.wrap{position:fixed;inset:0;display:grid;place-items:center;padding:0 90px;text-align:center}
+#line{font-size:86px;font-weight:800;line-height:1.12;text-shadow:0 6px 30px #000,0 0 4px #000;opacity:0;transform:scale(.94);transition:opacity .25s,transform .25s}
+#line.on{opacity:1;transform:none}
+#line b{color:var(--acc)}
+.tag{position:fixed;top:140px;left:0;right:0;text-align:center;font-size:38px;font-weight:700;letter-spacing:1px;color:var(--acc);opacity:.9}
+.title{font-size:96px!important}
+</style></head><body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<div class="tag" id="tag"></div>
+<div class="wrap"><div id="line"></div></div>
+<script>
+{
+const D=window.STORY||{theme:'scary',tag:'SCARY STORY',title:'The kid has no phone',text:'Sample text for testing the caption timing on this video.',outro:'Follow for part 2'};
+const acc=D.theme==='space'?'#b69bff':D.theme==='brand'?'#ffa24c':D.theme==='game'?'#5ce1e6':'#ff3d5a';const starry=D.theme==='space'||D.theme==='game';
+document.documentElement.style.setProperty('--acc',acc);
+document.getElementById('tag').textContent=D.tag||'';
+const c=document.getElementById('c'),x=c.getContext('2d');
+const P=Array.from({length:starry?220:40},()=>({x:Math.random()*1080,y:Math.random()*1920,r:Math.random()*(starry?2.2:260)+ (starry?.4:120),v:Math.random()*.4+.1,a:Math.random()}));
+function bg(t){
+  const g=x.createLinearGradient(0,0,0,1920);
+  if(D.theme==='space'){g.addColorStop(0,'#05061a');g.addColorStop(1,'#1a0b33')}else if(D.theme==='game'){g.addColorStop(0,'#041a22');g.addColorStop(1,'#0b2b4a')}else{g.addColorStop(0,'#0a0508');g.addColorStop(1,'#1c0710')}
+  x.fillStyle=g;x.fillRect(0,0,1080,1920);
+  for(const p of P){
+    if(starry){x.globalAlpha=.4+.6*Math.abs(Math.sin(t/900+p.a*9));x.fillStyle=D.theme==='game'?'#9ff3f7':'#fff';x.beginPath();x.arc(p.x,(p.y+t*p.v*.05)%1920,p.r,0,7);x.fill()}
+    else{const px=(p.x+Math.sin(t/4000+p.a*6)*120),py=p.y;const rg=x.createRadialGradient(px,py,0,px,py,p.r);rg.addColorStop(0,'rgba(120,60,80,.10)');rg.addColorStop(1,'rgba(120,60,80,0)');x.globalAlpha=1;x.fillStyle=rg;x.fillRect(px-p.r,py-p.r,p.r*2,p.r*2)}
+  }
+  x.globalAlpha=1;const v=x.createRadialGradient(540,960,300,540,960,1200);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(0,0,0,.75)');x.fillStyle=v;x.fillRect(0,0,1080,1920);
+  requestAnimationFrame(bg);
+}
+requestAnimationFrame(bg);
+const L=document.getElementById('line');
+function show(txt,ms,cls){return new Promise(r=>{L.className=cls||'';L.textContent=txt;requestAnimationFrame(()=>L.classList.add('on'));setTimeout(()=>{L.classList.remove('on');setTimeout(r,260)},ms)})}
+const words=String(D.text).split(/\s+/).filter(Boolean),chunks=[];let cur=[];
+for(const w of words){cur.push(w);if(cur.length>=5||/[.!?…]$/.test(w)&&cur.length>=2){chunks.push(cur.join(' '));cur=[]}}
+if(cur.length)chunks.push(cur.join(' '));
+(async()=>{
+  await new Promise(r=>setTimeout(r,400));
+  await show(D.title,2200,'title');
+  const totalW=chunks.reduce((n,c)=>n+c.split(' ').length,0)||1;
+  for(const ch of chunks){const w=ch.split(' ').length;const ms=D.speechMs?Math.max(700,D.speechMs*w/totalW-260):Math.max(1100,w*330+350);await show(ch,ms)}
+  await show(D.outro||'Follow for more',2400,'title');
+  window.__done=true;
+})();
+}
+</script></body></html>
