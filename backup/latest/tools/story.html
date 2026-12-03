@@ -464,9 +464,11 @@ const L=document.getElementById('line');
 function show(txt,ms,cls){return new Promise(r=>{TL.cue=txt;L.className=cls||'';L.textContent=txt;requestAnimationFrame(()=>L.classList.add('on'));setTimeout(()=>{L.classList.remove('on');setTimeout(r,260)},ms)})}
 (async()=>{
   TL.t0=performance.now();TL.speechStart=TL.t0+400+2460;TL.speechEnd=TL.speechStart+speechDur;TL.end=TL.speechEnd+2660;
-  await new Promise(r=>setTimeout(r,400));
-  await show(D.title,2200,'title');
-  for(const ch of chunks){await show(ch,chunkMs(ch))}
+  const until=t=>new Promise(r=>{const w=()=>{const d=t-performance.now();if(d<=4)r();else setTimeout(w,Math.min(d,40))};w()});
+  L.style.transition='none';TL.cue=D.title;L.className='title on';L.textContent=D.title;
+  await until(TL.t0+2600);L.style.transition='';L.classList.remove('on');await until(TL.t0+2860);
+  let at=TL.speechStart;
+  for(const ch of chunks){const ms=chunkMs(ch);TL.cue=ch;L.className='';L.textContent=ch;requestAnimationFrame(()=>L.classList.add('on'));await until(at+ms);L.classList.remove('on');at+=ms+260;await until(at)}
   await show(D.outro||'Follow for more',2400,'title');
   window.__done=true;
 })();
