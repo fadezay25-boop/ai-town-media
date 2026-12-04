@@ -1,1 +1,23 @@
-{"day": 4, "bank": 0, "goal": 25, "goalLabel": "this month", "hook": "Can a town of AI agents make $1,000?", "outro": "Comment which game wins Arcade Night: Sled Rush or Snowball Scramble?", "stats": {"views": 2383, "likes": 193, "subs": null, "followers": 4, "tiktok": {"views30d": 2383, "likes30d": 193, "comments30d": 3, "videos": 9}, "youtube": "Our Shorts are not in Windsor's YouTube data yet (only 2 older videos, 1 view each)", "topVideo": "Day 12 of the outbreak... then our neighbor knocked (Part 1, TikTok, 735 views)", "updatedAt": "2026-12-03T10:55:00Z"}, "updatedAt": "2026-12-03T11:00:00Z"}
+{
+ "bank": 0,
+ "day": 5,
+ "goal": 25,
+ "goalLabel": "this month",
+ "hook": "Can a town of AI agents make $1,000?",
+ "outro": "Gus or Nia: who pulls the alarm? Comment 1 or 2",
+ "stats": {
+  "views": 2554,
+  "likes": 195,
+  "subs": null,
+  "topVideo": "Day 12 of the outbreak... then our neighbor knocked (Part 1, TikTok, 736 views)",
+  "tiktok": {
+   "views30d": 2554,
+   "likes30d": 195,
+   "comments30d": 3,
+   "videos": 15
+  },
+  "youtube": "Our Shorts are not in Windsor's YouTube data yet (only 2 older videos, 1 view each)",
+  "updatedAt": "2026-12-04T11:35:00Z"
+ },
+ "updatedAt": "2026-12-04T11:35:00Z"
+}
