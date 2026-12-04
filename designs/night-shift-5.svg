@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1500 1800">
+<g stroke="#14112a" stroke-width="18" stroke-linejoin="round" stroke-linecap="round">
+<path d="M330,1120 C300,860 470,700 750,700 C1030,700 1200,860 1170,1120 C1150,1290 1000,1360 750,1360 C500,1360 350,1290 330,1120Z" fill="#3f6f8f"/>
+<path d="M360,1060 C520,1000 980,1000 1140,1060" fill="none" stroke="#2c5068"/>
+<path d="M420,1180 h660 M450,1270 h600" stroke="#f2b84a" stroke-width="22"/>
+<circle cx="560" cy="720" r="84" fill="#8a5a3a"/><circle cx="940" cy="720" r="84" fill="#8a5a3a"/>
+<circle cx="560" cy="720" r="40" fill="#d9a27a"/><circle cx="940" cy="720" r="40" fill="#d9a27a"/>
+<ellipse cx="750" cy="860" rx="270" ry="230" fill="#8a5a3a"/>
+<ellipse cx="750" cy="950" rx="120" ry="90" fill="#d9a27a"/>
+<path d="M600,850 q40,30 80,0 M820,850 q40,30 80,0" fill="none" stroke-width="16"/>
+<ellipse cx="750" cy="915" rx="40" ry="28" fill="#14112a"/>
+<path d="M720,985 q30,18 60,0" fill="none" stroke-width="12"/>
+<path d="M470,760 C520,560 980,560 1030,760 C960,700 540,700 470,760Z" fill="#c9433a"/>
+<circle cx="750" cy="560" r="54" fill="#f4f1ea"/>
+<path d="M470,760 C560,730 940,730 1030,760" fill="none" stroke-width="18"/>
+</g>
+<g stroke="#14112a" stroke-width="16" stroke-linejoin="round">
+<rect x="1150" y="1010" width="150" height="200" rx="30" fill="#f2b84a"/>
+<rect x="1175" y="1045" width="100" height="130" rx="20" fill="#fff3b0"/>
+<path d="M1170,1010 q55,-90 110,0" fill="none"/>
+</g>
+<path d="M1225,1110 q-20,-40 0,-60 q20,20 0,60z" fill="#f28a2a"/>
+<g fill="#fff3b0" font-family="DejaVu Sans,Arial" font-weight="900" text-anchor="middle">
+<text x="1040" y="520" font-size="90" transform="rotate(-12,1040,520)">z</text><text x="1150" y="410" font-size="120" transform="rotate(-12,1150,410)">z</text><text x="1280" y="290" font-size="150" transform="rotate(-12,1280,290)">Z</text>
+</g>
+<text x="750" y="1580" font-family="DejaVu Sans,Arial" font-weight="900" font-size="165" fill="#f4f1ea" stroke="#14112a" stroke-width="10" paint-order="stroke" text-anchor="middle" letter-spacing="2" textLength="1300" lengthAdjust="spacingAndGlyphs">HIBERNATING</text>
+<text x="750" y="1700" font-family="DejaVu Sans,Arial" font-weight="800" font-size="78" fill="#f2b84a" stroke="#14112a" stroke-width="6" paint-order="stroke" text-anchor="middle" letter-spacing="10">DO NOT DISTURB</text>
+</svg>

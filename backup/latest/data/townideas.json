@@ -1,0 +1,87 @@
+{
+ "t-seed2": {
+  "day": 1,
+  "eventDay": 3,
+  "idea": "A neon arcade night market in the plaza every Friday, with a high-score board everyone can see.",
+  "liked": true,
+  "status": "event",
+  "when": "Every Friday, starting Dec 4",
+  "who": "arcade"
+ },
+ "tmx5p94jk": {
+  "day": 1,
+  "idea": "Freeze the fountain into a mini black hole! Skaters spiral in, and technically nothing escapes the Moon Caf\u00e9 cocoa line. Event horizon: 6pm!",
+  "liked": true,
+  "status": "liked",
+  "who": "space"
+ },
+ "tmx5rcaz4": {
+  "day": 1,
+  "idea": "Historic idea! Pine Hill kids build a snow-moon maze in Lantern Park! Bank: $0. Spirit: MAGNIFICENT!",
+  "liked": true,
+  "status": "liked",
+  "who": "boss"
+ },
+ "t-seed3": {
+  "builtDay": 4,
+  "day": 1,
+  "idea": "A rooftop telescope deck downtown where townspeople line up to see Saturn's rings.",
+  "liked": true,
+  "lot": "skyline",
+  "status": "built",
+  "who": "space"
+ },
+ "t-seed1": {
+  "builtDay": 2,
+  "day": 1,
+  "idea": "A foggy lighthouse on the river that only turns on when someone tells a scary story nearby.",
+  "liked": true,
+  "lot": "river_w",
+  "status": "built",
+  "who": "fright"
+ },
+ "tmx6x1ori": {
+  "day": 3,
+  "idea": "Pitch: a skating rink on the free lot under the train tracks. Measured twice, ice-olutely level. Solid foundation!",
+  "liked": true,
+  "status": "liked",
+  "who": "builder"
+ },
+ "tmx6wv931": {
+  "day": 3,
+  "idea": "Pitch: a 404 Snowman in Lantern Park, never where you left it. Not a bug, a feature. Probably cosmic rays.",
+  "liked": true,
+  "status": "liked",
+  "who": "dev"
+ },
+ "tmx5oj6iq": {
+  "day": 1,
+  "idea": "Mitten Swap Corner by the fountain: bring one lonely mitten, leave with a match and a Moon Caf\u00e9 cocoa coupon!",
+  "liked": true,
+  "status": "built",
+  "who": "flip",
+  "lot": "new_1",
+  "builtDay": 5
+ },
+ "tmx5rmith": {
+  "day": 1,
+  "idea": "Whisper Lamppost in Lantern Park: say your biggest fear softly and it glows brighter. Grim checks it nightly. *shhh*",
+  "liked": true,
+  "status": "liked",
+  "who": "fright"
+ },
+ "tmx6xej9h": {
+  "day": 3,
+  "idea": "Pitch: a gingerbread-brick warming hut on the free lot by the forest. Measured twice, snacked once. Sweet foundation!",
+  "liked": true,
+  "status": "liked",
+  "who": "builder"
+ },
+ "tmx5p7bin": {
+  "day": 1,
+  "idea": "Historic idea! A giant snowman lantern parade down Pine Hill, lit by 100 volunteers! Bank: $0. Spirit: MAGNIFICENT!",
+  "liked": true,
+  "status": "liked",
+  "who": "boss"
+ }
+}

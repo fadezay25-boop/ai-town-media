@@ -9,6 +9,12 @@ theme: scary | space | brand | game | town | comic
 voice_wav: narration (any sample rate; resampled with ffmpeg) placed at voice_start seconds.
 twist_at: seconds; adds a hit (and thunder for scary) there.
 Or: python3 sound.py <theme> <seconds> out.wav [voice.wav] [twist_seconds]
+
+Also shared by the renderers (added Dec 3):
+    capture(html_path, out_mp4)  renders a page frame by frame at a true 30 fps (a virtual clock steps the page,
+                                 so a slow machine can never drop frames), instead of filming it live.
+    master(mix_wav, out_wav)     final loudness: -14 LUFS, peaks under -1.5 dB, 48 kHz stereo.
+    VIDEO_ARGS / AUDIO_ARGS      ffmpeg settings for the final MP4 (sharp 1080x1920 H.264, AAC 192k).
 """
 import numpy as np, subprocess, tempfile, os, sys, wave
 
@@ -200,9 +206,15 @@ def hit(rng, scary=False):
     return (boom * 0.9 + noise * 0.4) * 0.7
 
 
-def _load_wav(path):
+# narration polish: cut rumble, less mud, a bit of presence, gentle compression so every word is even
+VOICE_FX = ("highpass=f=75,equalizer=f=220:t=q:w=1.2:g=-2,equalizer=f=3200:t=q:w=1.4:g=3,"
+            "equalizer=f=9000:t=q:w=1:g=1.5,acompressor=threshold=-22dB:ratio=3:attack=6:release=90:makeup=3")
+
+
+def _load_wav(path, fx=None):
     tmp = tempfile.mktemp(suffix=".wav")
-    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", path, "-ac", "1", "-ar", str(SR), "-f", "wav", tmp], check=True)
+    af = ["-af", fx] if fx else []
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", path] + af + ["-ac", "1", "-ar", str(SR), "-f", "wav", tmp], check=True)
     with wave.open(tmp) as w:
         a = np.frombuffer(w.readframes(w.getnframes()), dtype=np.int16).astype(np.float64) / 32768
     os.remove(tmp)
@@ -222,7 +234,7 @@ def score(theme, seconds, voice_wav=None, voice_start=2.6, twist_at=None, seed=1
     for p in voices or []:
         parts.append(p)
     for path, at in parts:
-        _add(voice, _load_wav(path), at)
+        _add(voice, _load_wav(path, VOICE_FX), at)
     # loudness: voice steady and clear, music a quiet bed that dips further while someone talks
     spoken = voice[np.abs(voice) > 0.01]
     if len(spoken):
@@ -259,6 +271,95 @@ def write_wav(path, x):
         w.setsampwidth(2)
         w.setframerate(SR)
         w.writeframes(pcm.tobytes())
+
+
+VIDEO_ARGS = ["-c:v", "libx264", "-preset", "medium", "-crf", "19", "-maxrate", "7M", "-bufsize", "14M",
+              "-pix_fmt", "yuv420p", "-r", "30", "-profile:v", "high"]
+AUDIO_ARGS = ["-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-ac", "2"]
+
+
+def master(mix_wav, out_wav, lufs=-14.0, tp=-1.5):
+    """Two-pass loudness normalisation to platform level (-14 LUFS), 48 kHz stereo."""
+    import json as _j
+    r = subprocess.run(["ffmpeg", "-hide_banner", "-i", mix_wav, "-af", f"loudnorm=I={lufs}:TP={tp}:LRA=11:print_format=json",
+                        "-f", "null", "-"], capture_output=True, text=True)
+    try:
+        m = _j.loads(r.stderr[r.stderr.rindex("{"):r.stderr.rindex("}") + 1])
+        af = (f"loudnorm=I={lufs}:TP={tp}:LRA=11:measured_I={m['input_i']}:measured_TP={m['input_tp']}:"
+              f"measured_LRA={m['input_lra']}:measured_thresh={m['input_thresh']}:offset={m['target_offset']}:linear=true")
+    except Exception:
+        af = f"loudnorm=I={lufs}:TP={tp}:LRA=11"
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", mix_wav, "-af", af + ",aresample=48000",
+                    "-ar", "48000", "-ac", "2", out_wav], check=True)
+    return out_wav
+
+
+# Virtual clock: the page's timers, requestAnimationFrame, performance.now/Date.now and CSS transitions
+# all follow __step(ms), so each captured frame is exactly 1/30 s apart no matter how slow the machine is.
+VCLOCK_EPOCH_MS = 1767225600000   # Date.now() in the page = this + 1000 + seconds into the video * 1000
+_VCLOCK = r"""(()=>{
+let vnow=1000;const base=Date.parse('2026-01-01T00:00:00Z');const T=new Map();let tid=1,rid=1,rafs=[];
+performance.now=()=>vnow;Date.now=()=>base+vnow;
+window.setTimeout=(fn,ms,...a)=>{const id=tid++;T.set(id,{t:vnow+Math.max(0,+ms||0),fn,a,iv:0});return id};
+window.setInterval=(fn,ms,...a)=>{const id=tid++,iv=Math.max(1,+ms||0);T.set(id,{t:vnow+iv,fn,a,iv});return id};
+window.clearTimeout=window.clearInterval=id=>{T.delete(id)};
+window.requestAnimationFrame=fn=>{const id=rid++;rafs.push([id,fn]);return id};
+window.cancelAnimationFrame=id=>{rafs=rafs.filter(r=>r[0]!==id)};
+const seen=new WeakMap();
+window.__step=ms=>{const target=vnow+ms;
+  for(;;){let nx=null;for(const e of T)if(e[1].t<=target&&(!nx||e[1].t<nx[1].t))nx=e;if(!nx)break;
+    const [id,tm]=nx;vnow=Math.max(vnow,tm.t);if(tm.iv)tm.t+=tm.iv;else T.delete(id);
+    try{typeof tm.fn==='function'?tm.fn(...tm.a):(0,eval)(tm.fn)}catch(e){console.error(e)}}
+  vnow=target;const cb=rafs;rafs=[];for(const [,fn] of cb){try{fn(vnow)}catch(e){console.error(e)}}
+  for(const an of document.getAnimations()){if(!seen.has(an)){seen.set(an,vnow);an.pause()}an.currentTime=vnow-seen.get(an)}
+  return window.__done===true};
+})();"""
+
+
+def capture(html_path, out_video, w=1080, h=1920, fps=30, max_seconds=240, tail=0.0, sim_hz=60,
+            hash="", snap=None, read=None, launch_args=None):
+    """Render a page that sets window.__done to a smooth fps MP4 (no sound). Returns the length in seconds.
+    hash: added to the page URL (e.g. "#replay"). snap: (seconds, png_path) to save one still.
+    read: a JS expression evaluated after the last frame; then returns (seconds, value)."""
+    import shutil, pathlib
+    from playwright.sync_api import sync_playwright
+    enc = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "image2pipe", "-framerate", str(fps), "-c:v", "mjpeg",
+                            "-i", "-", "-c:v", "libx264", "-preset", "veryfast", "-crf", "11", "-pix_fmt", "yuv420p", out_video],
+                           stdin=subprocess.PIPE)
+    sub = max(1, round(sim_hz / fps)); dt = 1000.0 / (fps * sub)
+    frames, done_at = 0, None
+    exe = shutil.which("google-chrome") or shutil.which("chromium") or shutil.which("chrome")
+    with sync_playwright() as p:
+        if exe:
+            b = p.chromium.launch(executable_path=exe, args=launch_args or [])
+        else:
+            try:
+                b = p.chromium.launch(channel="chrome", args=launch_args or [])
+            except Exception:
+                b = p.chromium.launch()
+        pg = b.new_page(viewport={"width": w, "height": h})
+        pg.add_init_script(_VCLOCK)
+        pg.goto(pathlib.Path(html_path).resolve().as_uri() + hash)
+        pg.evaluate("document.fonts.ready.then(()=>1)")
+        pg.wait_for_function("window.__ready!==false", timeout=60000)   # pages may preload pictures first
+        while frames < max_seconds * fps:
+            done = False
+            for _ in range(sub):
+                done = pg.evaluate(f"__step({dt})") or done
+            enc.stdin.write(pg.screenshot(type="jpeg", quality=94))
+            frames += 1
+            if snap and frames == int(snap[0] * fps):
+                pg.screenshot(path=snap[1])
+            if done and done_at is None:
+                done_at = frames
+            if done_at is not None and frames - done_at >= tail * fps:
+                break
+        value = pg.evaluate(read) if read else None
+        b.close()
+    enc.stdin.close(); enc.wait()
+    if enc.returncode:
+        raise RuntimeError("ffmpeg failed while capturing frames")
+    return (frames / fps, value) if read else frames / fps
 
 
 if __name__ == "__main__":

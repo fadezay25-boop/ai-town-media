@@ -4,7 +4,6 @@ Usage: python3 render_comic.py comic.svg out.mp4 ["Title text"]
 Needs sound.py in the same folder, playwright + google-chrome + ffmpeg + numpy.
 """
 import sys, os, json, subprocess, tempfile, shutil, html as H
-from playwright.sync_api import sync_playwright
 here = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, here)
 import sound
@@ -30,15 +29,10 @@ function go(){if(i>=S.length){document.getElementById('f').style.opacity=1;setTi
  i++;setTimeout(go,z===1?(i===1?2500:3000):3200)}
 setTimeout(go,400);
 </script></body></html>""")
-with sync_playwright() as p:
-    b = p.chromium.launch(executable_path=shutil.which("google-chrome") or shutil.which("chromium"))
-    ctx = b.new_context(viewport={"width": 1080, "height": 1920}, record_video_dir=tmp, record_video_size={"width": 1080, "height": 1920})
-    pg = ctx.new_page(); pg.goto("file://" + page)
-    pg.wait_for_function("window.__done===true", timeout=120000, polling=300)
-    v = pg.video.path(); ctx.close(); b.close()
-dur = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", v], capture_output=True, text=True).stdout.strip() or 20)
+v = os.path.join(tmp, "frames.mp4")
+dur = sound.capture(page, v, 1080, 1920)   # frame-by-frame, true 30 fps
 wav = os.path.join(tmp, "m.wav"); sound.write_wav(wav, sound.score("comic", dur, twist_at=dur - 4.5))
-subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", v, "-i", wav, "-map", "0:v", "-map", "1:a", "-shortest",
-                "-vf", "fps=30,format=yuv420p", "-c:v", "libx264", "-preset", "veryfast", "-crf", "21",
-                "-c:a", "aac", "-b:a", "160k", "-movflags", "+faststart", out], check=True)
+master = sound.master(wav, os.path.join(tmp, "master.wav"))
+subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", v, "-i", master, "-map", "0:v", "-map", "1:a", "-shortest"]
+               + sound.VIDEO_ARGS + sound.AUDIO_ARGS + ["-movflags", "+faststart", out], check=True)
 print("wrote", out)

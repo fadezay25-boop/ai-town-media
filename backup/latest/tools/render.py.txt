@@ -6,7 +6,6 @@ Voices need kokoro-onnx + the model files (tts.py gets them; set TTS_DIR or TTS_
 If voices can't load, the episode renders with music only (same as before) and says so.
 """
 import json, sys, os, subprocess, tempfile, shutil, re, time
-from playwright.sync_api import sync_playwright
 
 here = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, here)
@@ -74,28 +73,15 @@ page_path = os.path.join(tmp, "town.html")
 open(page_path, "w").write(html)
 
 W, H = 1080, 1920
-with sync_playwright() as p:
-    exe = shutil.which("google-chrome") or shutil.which("chromium")
-    b = p.chromium.launch(executable_path=exe, args=["--autoplay-policy=no-user-gesture-required"])
-    ctx = b.new_context(viewport={"width": W, "height": H}, record_video_dir=tmp,
-                        record_video_size={"width": W, "height": H})
-    t_rec = time.time() * 1000
-    pg = ctx.new_page()
-    pg.goto("file://" + page_path + "#replay")
-    pg.wait_for_timeout(2500)
-    if shot:
-        pg.screenshot(path=shot)
-    pg.wait_for_function("window.__done===true", timeout=240000, polling=500)
-    offset = (pg.evaluate("window.__replayWall||0") - t_rec) / 1000
-    video = pg.video.path()
-    ctx.close(); b.close()
-
-vid_dur = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", video],
-                               capture_output=True, text=True).stdout.strip() or 40)
+video = os.path.join(tmp, "frames.mp4")
+# frame-by-frame at a true 30 fps (sound.capture); the replay start time comes from the page's virtual clock
+vid_dur, wall = sound.capture(page_path, video, W, H, hash="#replay", snap=(2.5, shot) if shot else None,
+                              read="window.__replayWall||0", launch_args=["--autoplay-policy=no-user-gesture-required"])
+offset = (wall - sound.VCLOCK_EPOCH_MS - 1000) / 1000 if wall else 0.0
 offset = max(0.0, min(offset, 5.0))
 mix = sound.score("town", vid_dur, voices=[(w, at + offset) for w, at in voices], seed=_day)
 wav = os.path.join(tmp, "mix.wav"); sound.write_wav(wav, mix)
-subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", video, "-i", wav, "-map", "0:v", "-map", "1:a", "-shortest",
-                "-vf", "fps=30,format=yuv420p", "-c:v", "libx264", "-preset", "veryfast", "-crf", "20",
-                "-c:a", "aac", "-b:a", "160k", "-movflags", "+faststart", out], check=True)
+master = sound.master(wav, os.path.join(tmp, "master.wav"))
+subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", video, "-i", master, "-map", "0:v", "-map", "1:a", "-shortest"]
+               + sound.VIDEO_ARGS + sound.AUDIO_ARGS + ["-movflags", "+faststart", out], check=True)
 print("wrote", out, "(voiced + music)" if voices else "(music only)", f"sync offset {offset:.2f}s")

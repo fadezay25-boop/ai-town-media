@@ -15,8 +15,17 @@ body.scene .wrap{place-items:end center;padding-bottom:300px}
 body.scene #line{font-size:76px;background:rgba(5,3,8,.55);padding:22px 34px;border-radius:28px}
 #line.on{opacity:1;transform:none}
 #line b{color:var(--acc)}
+#line .w{display:inline-block;opacity:.32;transform:scale(.94);transition:opacity .12s,transform .16s cubic-bezier(.2,1.6,.4,1)}
+#line .w.on{opacity:1;transform:none}
+#line .w.now{color:var(--acc);transform:scale(1.04)}
+#line.title{transition:none}
 .tag{position:fixed;top:140px;left:0;right:0;text-align:center;font-size:38px;font-weight:700;letter-spacing:1px;color:var(--acc);opacity:.9;text-shadow:0 3px 12px #000}
 .title{font-size:96px!important}
+/* BOARD MODE (survival log): picture per beat, title bar on top, captions under the picture */
+body.board .tag{display:none}
+body.board .wrap{place-items:end center;padding:0 60px 250px}
+body.board #line{font-size:68px;background:none;padding:0;text-shadow:0 4px 0 #000,0 0 18px #000}
+body.board #line.title{font-size:78px!important;background:rgba(0,0,0,.6);padding:20px 30px;border-radius:24px}
 </style></head><body>
 <canvas id="c" width="1080" height="1920"></canvas>
 <div class="tag" id="tag"></div>
@@ -36,9 +45,12 @@ const W=1080,H=1920;
 
 /* ---------- shared timeline (filled in when playback starts) ---------- */
 const TL={t0:0,speechStart:0,speechEnd:1,end:1,cue:''};
-const words=String(D.text).split(/\s+/).filter(Boolean),chunks=[];let cur=[];
-for(const w of words){cur.push(w);if(cur.length>=5||/[.!?…]$/.test(w)&&cur.length>=2){chunks.push(cur.join(' '));cur=[]}}
-if(cur.length)chunks.push(cur.join(' '));
+const BEATS=Array.isArray(D.beats)&&D.beats.length&&D.beats.every(b=>b&&b.svg&&b.text)?D.beats:null;
+if(BEATS)D.text=BEATS.map(b=>b.text).join(' ');
+const chunks=[],chunkBeat=[];
+(BEATS||[{text:D.text}]).forEach((b,bi)=>{const words=String(b.text).split(/\s+/).filter(Boolean);let cur=[];
+  for(const w of words){cur.push(w);if(cur.length>=5||/[.!?…]$/.test(w)&&cur.length>=2){chunks.push(cur.join(' '));chunkBeat.push(bi);cur=[]}}
+  if(cur.length){chunks.push(cur.join(' '));chunkBeat.push(bi)}});
 const totalW=chunks.reduce((n,ch)=>n+ch.split(' ').length,0)||1;
 const chunkMs=ch=>{const w=ch.split(' ').length;return D.speechMs?Math.max(700,D.speechMs*w/totalW-260):Math.max(1100,w*330+350)};
 const speechDur=chunks.reduce((n,ch)=>n+chunkMs(ch)+260,0);
@@ -72,6 +84,21 @@ const rain=Array.from({length:90},()=>({x:rnd()*W,y:rnd()*H,v:1.1+rnd()*.8}));
 const treesBack=Array.from({length:12},(_,i)=>({x:i*100-40+rnd()*40,h:380+rnd()*240,w:120+rnd()*60}));
 const treesFront=Array.from({length:7},(_,i)=>({x:i*170-60+rnd()*60,h:620+rnd()*260,w:190+rnd()*70}));
 let flash=0,nextBolt=3500,shake=0,lastCue='';
+/* ---------- camera: a new shot on every caption, slow drift inside each shot ---------- */
+const SHOTS=[[1.00,540,1080],[1.30,420,1020],[1.22,660,1180],[1.42,540,960],[1.16,540,820],[1.36,690,1060],[1.26,400,1220]];
+let camCue=null,shotN=0,shotAt=0;
+function cam(now,fy0,twist){
+  if(TL.cue!==camCue){camCue=TL.cue;shotN++;shotAt=now}
+  const title=!TL.t0||now<TL.speechStart;
+  let [z,fx,fy]=title?[1.0,540,fy0]:SHOTS[shotN%SHOTS.length];
+  if(twist>0){z=1.5;fx=540;fy=1000}
+  const k=Math.min(1,(now-shotAt)/3500),dir=shotN%2?1:-1;
+  const punch=1+.05*Math.max(0,1-(now-shotAt)/280);
+  z=z*(1+.07*k)*punch;fx+=dir*28*k;fy+=-18*k;
+  const hw=W/(2*z),hh=H/(2*z);fx=Math.min(W-hw,Math.max(hw,fx));fy=Math.min(H-hh,Math.max(hh,fy));
+  const sx=(Math.random()-.5)*shake,sy=(Math.random()-.5)*shake;
+  x.translate(W/2+sx,H/2+sy);x.scale(z,z);x.translate(-fx,-fy);
+}
 const has=(re)=>re.test(TL.cue.toLowerCase());
 function sky(t){
   const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#0b0820');g.addColorStop(.45,'#24143a');g.addColorStop(1,'#120a1c');
@@ -227,8 +254,7 @@ function scaryFrame(t){
   if(twist>0&&twist<.08){flash=1;shake=26}
   if(el>nextBolt){flash=.9;nextBolt=el+6000+Math.random()*5000}
   x.save();
-  const z=1+.12*Math.min(1,el/(TL.end-TL.t0||1));const sx=(Math.random()-.5)*shake,sy=(Math.random()-.5)*shake;
-  x.translate(W/2+sx,H*.62+sy);x.scale(z,z);x.translate(-W/2,-H*.62);
+  cam(now,H*.62,twist);
   sky(t);
   ({lighthouse:lighthouseScene,house:houseScene,forest:forestScene,bridge:bridgeScene,farm:farmScene})[scene](t,p,twist);
   for(const f of fog){const fx=(f.x+t*f.v)%(W+600)-300;const fg=x.createRadialGradient(fx,f.y,10,fx,f.y,f.r);fg.addColorStop(0,`rgba(190,170,220,${.10+.04*Math.sin(t/900+f.a)})`);fg.addColorStop(1,'rgba(190,170,220,0)');x.fillStyle=fg;x.fillRect(fx-f.r,f.y-f.r,f.r*2,f.r*2)}
@@ -316,8 +342,7 @@ function spaceFrame(t){
   const twistStart=TL.speechStart+(TL.speechEnd-TL.speechStart)*.8;
   const twist=TL.t0?Math.min(1,Math.max(0,(now-twistStart)/900)):0;
   if(twist>0&&twist<.08){flash=.7;shake=10}
-  x.save();const z=1+.1*Math.min(1,el/(TL.end-TL.t0||1));const sx=(Math.random()-.5)*shake,sy=(Math.random()-.5)*shake;
-  x.translate(W/2+sx,H*.5+sy);x.scale(z,z);x.translate(-W/2,-H*.5);
+  x.save();cam(now,H*.5,twist);
   spaceSky(t);
   ({planet:planetScene,rocket:rocketScene,blackhole:blackholeScene,sun:sunScene})[spaceScene](t,p,twist);
   x.restore();shake*=.88;
@@ -448,8 +473,7 @@ function otherFrame(t){
   const twistStart=TL.speechStart+(TL.speechEnd-TL.speechStart)*.8;
   const twist=TL.t0?Math.min(1,Math.max(0,(now-twistStart)/900)):0;
   if(twist>0&&twist<.08){flash=.6;shake=10}
-  x.save();const z=1+.08*Math.min(1,el/(TL.end-TL.t0||1));const sx=(Math.random()-.5)*shake,sy=(Math.random()-.5)*shake;
-  x.translate(W/2+sx,H*.55+sy);x.scale(z,z);x.translate(-W/2,-H*.55);
+  x.save();cam(now,H*.55,twist);
   if(D.theme==='game')islandScene(t,p,twist);else ({pets:petsScene,gaming:gamingScene,shop:shopScene,city:cityScene})[brandScene](t,p,twist);
   x.restore();shake*=.88;
   if(flash>0){x.fillStyle=`rgba(255,240,200,${flash*.4})`;x.fillRect(0,0,W,H);flash*=.86;if(flash<.02)flash=0}
@@ -457,18 +481,57 @@ function otherFrame(t){
   mascot(t);
 }
 
-function frame(t){if(SCARY)scaryFrame(t);else if(SPACE)spaceFrame(t);else otherFrame(t);requestAnimationFrame(frame)}
+/* ---------- BOARD MODE: one illustrated picture per beat (Grim draws each as an SVG) ---------- */
+const IMG=[];let beatNow=0,beatPrev=-1,beatAt=0;
+if(BEATS){document.body.classList.add('board');window.__ready=false;
+  Promise.all(BEATS.map((b,i)=>new Promise(r=>{const im=new Image();im.onload=()=>{IMG[i]=im;r()};im.onerror=()=>r();
+    im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(b.svg)}))).then(()=>{window.__ready=true});}
+const PB={x:0,y:330,w:1080,h:1080};
+function wrapText(str,maxW,font){x.font=font;const ws=String(str).split(' '),lines=[];let l='';for(const w of ws){const t=l?l+' '+w:w;if(x.measureText(t).width>maxW&&l){lines.push(l);l=w}else l=t}if(l)lines.push(l);return lines}
+function drawBeat(i,now,alpha){const im=IMG[i];if(!im)return;const age=Math.max(0,now-beatAt),k=Math.min(1,age/5000),dir=i%2?1:-1;
+  const z=1.04+.08*k+(i===beatNow?.03*Math.max(0,1-age/250):0);const w=PB.w*z,h=PB.h*z;
+  x.save();x.globalAlpha=alpha;x.beginPath();x.rect(PB.x,PB.y,PB.w,PB.h);x.clip();
+  x.drawImage(im,PB.x+(PB.w-w)/2+dir*24*k,PB.y+(PB.h-h)/2-14*k,w,h);x.restore()}
+function boardFrame(t){
+  const now=performance.now();
+  const twistStart=TL.speechStart+(TL.speechEnd-TL.speechStart)*.8;
+  const twist=TL.t0?Math.min(1,Math.max(0,(now-twistStart)/900)):0;
+  if(twist>0&&twist<.08){flash=.8;shake=18}
+  x.fillStyle='#0b0a10';x.fillRect(0,0,W,H);
+  x.save();x.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);
+  const fade=Math.min(1,(now-beatAt)/220);
+  if(beatPrev>=0&&fade<1)drawBeat(beatPrev,now,1);
+  drawBeat(beatNow,now,beatPrev>=0?fade:1);
+  // soft edge so the picture melts into the black
+  let g=x.createLinearGradient(0,PB.y+PB.h-160,0,PB.y+PB.h);g.addColorStop(0,'rgba(11,10,16,0)');g.addColorStop(1,'rgba(11,10,16,1)');x.fillStyle=g;x.fillRect(0,PB.y+PB.h-160,W,160);
+  g=x.createLinearGradient(0,PB.y,0,PB.y+90);g.addColorStop(0,'rgba(11,10,16,1)');g.addColorStop(1,'rgba(11,10,16,0)');x.fillStyle=g;x.fillRect(0,PB.y,W,90);
+  x.restore();shake*=.88;
+  // day / place badge on the picture
+  const lab=BEATS[beatNow]&&BEATS[beatNow].label;
+  if(lab){x.font='800 54px "DejaVu Sans",Arial,sans-serif';const tw=x.measureText(lab).width;x.fillStyle='rgba(0,0,0,.72)';x.beginPath();x.roundRect(40,PB.y+40,tw+56,84,18);x.fill();x.fillStyle='#ffd84a';x.fillText(lab,68,PB.y+101)}
+  // series title bar on top (always visible, says what this is)
+  const bar=D.series||D.title;const lines=wrapText(bar,900,'800 50px "DejaVu Sans",Arial,sans-serif').slice(0,2);
+  const bh=34+lines.length*62;x.fillStyle='#f4f1ea';x.beginPath();x.roundRect(60,150,960,bh,22);x.fill();
+  x.fillStyle='#111';x.textAlign='center';lines.forEach((l,i)=>x.fillText(l,540,150+70+i*62));x.textAlign='left';
+  if(flash>0){x.fillStyle=`rgba(255,240,240,${flash*.5})`;x.fillRect(0,0,W,H);flash*=.86;if(flash<.02)flash=0}
+  grim(t);
+}
+function frame(t){if(BEATS)boardFrame(t);else if(SCARY)scaryFrame(t);else if(SPACE)spaceFrame(t);else otherFrame(t);requestAnimationFrame(frame)}
 requestAnimationFrame(frame);
 
 const L=document.getElementById('line');
-function show(txt,ms,cls){return new Promise(r=>{TL.cue=txt;L.className=cls||'';L.textContent=txt;requestAnimationFrame(()=>L.classList.add('on'));setTimeout(()=>{L.classList.remove('on');setTimeout(r,260)},ms)})}
+function show(txt,ms,cls){return new Promise(r=>{TL.cue=txt;L.className=cls||'';
+  if(cls){L.textContent=txt;L.classList.add('on')}
+  else{L.textContent='';const ws=txt.split(' '),tot=ws.reduce((n,w)=>n+w.length+2,0);let at=0;const spans=ws.map((w,i)=>{const s=document.createElement('span');s.className='w';s.textContent=w;L.appendChild(s);if(i<ws.length-1)L.appendChild(document.createTextNode(' '));const t=at;at+=(w.length+2)/tot*ms*.9;return [s,t]});
+    L.classList.add('on');spans.forEach(([s,t],i)=>setTimeout(()=>{spans.forEach(([o])=>o.classList.remove('now'));s.classList.add('on','now')},t))}
+  setTimeout(()=>{L.classList.remove('on');setTimeout(r,260)},ms)})}
 (async()=>{
-  TL.t0=performance.now();TL.speechStart=TL.t0+400+2460;TL.speechEnd=TL.speechStart+speechDur;TL.end=TL.speechEnd+2660;
-  const until=t=>new Promise(r=>{const w=()=>{const d=t-performance.now();if(d<=4)r();else setTimeout(w,Math.min(d,40))};w()});
-  L.style.transition='none';TL.cue=D.title;L.className='title on';L.textContent=D.title;
-  await until(TL.t0+2600);L.style.transition='';L.classList.remove('on');await until(TL.t0+2860);
-  let at=TL.speechStart;
-  for(const ch of chunks){const ms=chunkMs(ch);TL.cue=ch;L.className='';L.textContent=ch;requestAnimationFrame(()=>L.classList.add('on'));await until(at+ms);L.classList.remove('on');at+=ms+260;await until(at)}
+  if(BEATS)await new Promise(r=>{const w=()=>window.__ready?r():setTimeout(w,20);w()});
+  TL.t0=performance.now();beatAt=TL.t0;TL.speechStart=TL.t0+400+2460;TL.speechEnd=TL.speechStart+speechDur;TL.end=TL.speechEnd+2660;
+  await show(D.title,2600,'title');
+  for(let ci=0;ci<chunks.length;ci++){const ch=chunks[ci];
+    if(BEATS&&chunkBeat[ci]!==beatNow){beatPrev=beatNow;beatNow=chunkBeat[ci];beatAt=performance.now()}
+    await show(ch,chunkMs(ch))}
   await show(D.outro||'Follow for more',2400,'title');
   window.__done=true;
 })();

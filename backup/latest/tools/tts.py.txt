@@ -10,6 +10,7 @@ import sys, os, subprocess, shutil, urllib.request
 text = open(sys.argv[1]).read().strip(); out = sys.argv[2]
 voice = sys.argv[3] if len(sys.argv) > 3 else "am_michael"
 speed = float(sys.argv[4]) if len(sys.argv) > 4 else 1.0
+speed = max(1.0, speed)  # owner, Dec 3: slowed voices sounded dragged and robotic; 1.0-1.1 only
 lang = sys.argv[5] if len(sys.argv) > 5 else ("es" if voice[:2] in ("ef", "em") else "en-us")
 d = os.environ.get("TTS_DIR", "tts_models"); os.makedirs(d, exist_ok=True)
 cache = os.environ.get("TTS_CACHE")
