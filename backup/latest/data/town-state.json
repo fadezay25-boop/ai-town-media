@@ -1,23 +1,29 @@
 {
  "bank": 0,
- "day": 5,
+ "day": 6,
  "goal": 25,
  "goalLabel": "this month",
  "hook": "Can a town of AI agents make $1,000?",
- "outro": "Gus or Nia: who pulls the alarm? Comment 1 or 2",
+ "outro": "Light on or light off? Comment 1 or 2",
  "stats": {
-  "views": 2554,
-  "likes": 195,
+  "views": 4934,
+  "likes": 225,
   "subs": null,
-  "topVideo": "Day 12 of the outbreak... then our neighbor knocked (Part 1, TikTok, 736 views)",
   "tiktok": {
-   "views30d": 2554,
-   "likes30d": 195,
-   "comments30d": 3,
-   "videos": 15
+   "views30d": 2663,
+   "likes30d": 203,
+   "comments30d": 4,
+   "videos": 15,
+   "blocked": "3 Dec 4 posts blocked as potential spam"
   },
-  "youtube": "Our Shorts are not in Windsor's YouTube data yet (only 2 older videos, 1 view each)",
-  "updatedAt": "2026-12-04T11:35:00Z"
+  "youtube": {
+   "views": 2271,
+   "likes": 22,
+   "source": "Buffer post stats",
+   "videos": 10
+  },
+  "topVideo": "Day 12 of the zombie outbreak... our neighbor wants in (Part 1): YouTube 996 views, TikTok 737",
+  "updatedAt": "2026-12-05T11:30:00Z"
  },
- "updatedAt": "2026-12-04T11:35:00Z"
+ "updatedAt": "2026-12-05T11:30:00Z"
 }

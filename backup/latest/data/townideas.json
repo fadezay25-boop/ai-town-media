@@ -81,7 +81,9 @@
   "day": 1,
   "idea": "Historic idea! A giant snowman lantern parade down Pine Hill, lit by 100 volunteers! Bank: $0. Spirit: MAGNIFICENT!",
   "liked": true,
-  "status": "liked",
-  "who": "boss"
+  "status": "event",
+  "who": "boss",
+  "eventDay": 6,
+  "when": "Sat Dec 5, evening"
  }
 }
