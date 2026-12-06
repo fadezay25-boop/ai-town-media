@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1500 1800">
+<defs><clipPath id="gl"><circle cx="750" cy="760" r="430"/></clipPath></defs>
+<text x="750" y="300" font-family="DejaVu Sans, Arial" font-weight="900" font-size="190" fill="#f6ecd2" text-anchor="middle" letter-spacing="10">SNOWED</text>
+<circle cx="750" cy="760" r="450" fill="#2a3a6a"/>
+<g clip-path="url(#gl)">
+ <circle cx="750" cy="760" r="430" fill="#1b2550"/>
+ <circle cx="1000" cy="520" r="70" fill="#f6ecd2"/>
+ <path d="M300 1000 Q520 820 750 900 Q980 820 1200 1000 L1200 1200 L300 1200Z" fill="#f6ecd2"/>
+ <path d="M380 930 L450 760 L520 930Z M960 930 L1030 740 L1100 930Z" fill="#2e6a4a"/>
+ <rect x="600" y="760" width="300" height="200" fill="#8a4a2a"/>
+ <path d="M570 770 L750 620 L930 770Z" fill="#5a2a1a"/>
+ <path d="M560 770 Q750 600 940 770" stroke="#f6ecd2" stroke-width="26" fill="none" stroke-linecap="round"/>
+ <rect x="640" y="810" width="90" height="80" rx="8" fill="#ffb84a"/><rect x="780" y="810" width="80" height="150" rx="8" fill="#3a1a0a"/>
+ <rect x="830" y="640" width="40" height="90" fill="#5a2a1a"/>
+ <path d="M850 620 q-30 -40 0 -80 q30 -40 0 -80" stroke="#f6ecd2" stroke-width="14" fill="none" stroke-linecap="round" opacity=".8"/>
+ <circle cx="669" cy="486" r="13" fill="#ffffff"/><circle cx="553" cy="656" r="11" fill="#ffffff"/><circle cx="547" cy="643" r="8" fill="#ffffff"/><circle cx="719" cy="451" r="9" fill="#ffffff"/><circle cx="715" cy="784" r="9" fill="#ffffff"/><circle cx="623" cy="696" r="16" fill="#ffffff"/><circle cx="785" cy="595" r="16" fill="#ffffff"/><circle cx="541" cy="798" r="10" fill="#ffffff"/><circle cx="586" cy="472" r="10" fill="#ffffff"/><circle cx="895" cy="500" r="13" fill="#ffffff"/><circle cx="814" cy="584" r="12" fill="#ffffff"/><circle cx="549" cy="446" r="10" fill="#ffffff"/><circle cx="833" cy="608" r="11" fill="#ffffff"/><circle cx="789" cy="619" r="10" fill="#ffffff"/><circle cx="885" cy="728" r="10" fill="#ffffff"/><circle cx="784" cy="651" r="15" fill="#ffffff"/><circle cx="856" cy="547" r="16" fill="#ffffff"/><circle cx="574" cy="604" r="14" fill="#ffffff"/><circle cx="590" cy="635" r="8" fill="#ffffff"/><circle cx="827" cy="756" r="13" fill="#ffffff"/><circle cx="923" cy="558" r="14" fill="#ffffff"/><circle cx="793" cy="675" r="12" fill="#ffffff"/>
+ <circle cx="1002" cy="777" r="10" fill="#ffffff"/><circle cx="871" cy="405" r="12" fill="#ffffff"/><circle cx="859" cy="797" r="13" fill="#ffffff"/><circle cx="591" cy="542" r="12" fill="#ffffff"/><circle cx="397" cy="574" r="8" fill="#ffffff"/><circle cx="467" cy="405" r="12" fill="#ffffff"/><circle cx="476" cy="484" r="10" fill="#ffffff"/><circle cx="1025" cy="414" r="10" fill="#ffffff"/><circle cx="787" cy="751" r="13" fill="#ffffff"/><circle cx="1019" cy="497" r="10" fill="#ffffff"/><circle cx="645" cy="751" r="14" fill="#ffffff"/><circle cx="492" cy="454" r="9" fill="#ffffff"/><circle cx="553" cy="584" r="11" fill="#ffffff"/><circle cx="574" cy="382" r="10" fill="#ffffff"/><circle cx="653" cy="618" r="14" fill="#ffffff"/><circle cx="891" cy="597" r="11" fill="#ffffff"/><circle cx="880" cy="403" r="13" fill="#ffffff"/><circle cx="957" cy="747" r="13" fill="#ffffff"/><circle cx="670" cy="548" r="8" fill="#ffffff"/><circle cx="849" cy="406" r="7" fill="#ffffff"/><circle cx="534" cy="448" r="9" fill="#ffffff"/><circle cx="419" cy="380" r="8" fill="#ffffff"/><circle cx="455" cy="533" r="7" fill="#ffffff"/><circle cx="1027" cy="638" r="8" fill="#ffffff"/><circle cx="567" cy="526" r="10" fill="#ffffff"/><circle cx="471" cy="737" r="14" fill="#ffffff"/>
+</g>
+<path d="M420 640 Q460 460 620 400" stroke="#ffffff" stroke-width="28" fill="none" stroke-linecap="round" opacity=".35"/>
+<path d="M420 1150 L1080 1150 L1160 1330 L340 1330Z" fill="#ffb84a"/>
+<rect x="320" y="1320" width="860" height="70" rx="20" fill="#8a3a1a"/>
+<text x="750" y="1600" font-family="DejaVu Sans, Arial" font-weight="900" font-size="230" fill="#ffb84a" text-anchor="middle" letter-spacing="14">IN</text>
+<text x="750" y="1700" font-family="DejaVu Sans, Arial" font-weight="700" font-size="56" fill="#f6ecd2" text-anchor="middle" letter-spacing="8">AND LOVING IT</text>
+</svg>
