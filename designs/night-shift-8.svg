@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1500 1800">
+<g fill="none" stroke="#101425" stroke-width="10" stroke-linejoin="round">
+<circle cx="750" cy="820" r="470" fill="#1d2b5a"/>
+</g>
+<g fill="#f6f1e4"><circle cx="470" cy="520" r="10"/><circle cx="1000" cy="470" r="14"/><circle cx="1110" cy="700" r="9"/><circle cx="420" cy="800" r="12"/><circle cx="560" cy="400" r="8"/><circle cx="930" cy="360" r="9"/><circle cx="1180" cy="900" r="11"/><circle cx="360" cy="640" r="7"/></g>
+<g fill="#f6f1e4" opacity=".95"><path d="M600 420 l12 30 30 12 -30 12 -12 30 -12 -30 -30 -12 30 -12z"/><path d="M1060 560 l9 22 22 9 -22 9 -9 22 -9 -22 -22 -9 22 -9z"/></g>
+<!-- snow mound -->
+<path d="M330 1120 Q480 980 750 1000 Q1020 980 1170 1120 Z" fill="#f6f1e4"/>
+<!-- tail -->
+<path d="M1010 1010 Q1180 900 1100 760 Q1060 700 990 760 Q1040 840 930 930 Z" fill="#e8742a" stroke="#101425" stroke-width="12" stroke-linejoin="round"/>
+<path d="M1100 760 Q1060 700 990 760 Q1020 790 1010 820 Q1060 780 1100 760Z" fill="#f6f1e4"/>
+<!-- body -->
+<ellipse cx="760" cy="930" rx="300" ry="150" fill="#e8742a" stroke="#101425" stroke-width="12"/>
+<!-- head -->
+<path d="M470 960 Q450 820 560 790 L600 700 L640 800 Q690 810 720 860 L770 790 L780 900 Q800 990 700 1020 Q560 1050 470 960Z" fill="#e8742a" stroke="#101425" stroke-width="12" stroke-linejoin="round"/>
+<path d="M470 960 Q520 1000 620 990 Q560 1050 470 960Z" fill="#f6f1e4"/>
+<circle cx="465" cy="962" r="16" fill="#101425"/>
+<path d="M560 900 q25 18 50 0 M660 905 q25 18 50 0" stroke="#101425" stroke-width="10" fill="none" stroke-linecap="round"/>
+<!-- scarf -->
+<path d="M650 1000 Q760 1040 860 990 L880 1030 Q760 1090 640 1040Z" fill="#c9372c" stroke="#101425" stroke-width="10" stroke-linejoin="round"/>
+<path d="M820 1020 L860 1140 L910 1120 L870 1010Z" fill="#c9372c" stroke="#101425" stroke-width="10" stroke-linejoin="round"/>
+<path d="M830 1060 l40 -14 M845 1100 l40 -14" stroke="#ffd166" stroke-width="10"/>
+<!-- zzz accent -->
+<g font-family="DejaVu Sans, Arial, sans-serif" font-weight="900" fill="#ffd166"><text x="820" y="700" font-size="90">z</text><text x="890" y="610" font-size="70">z</text><text x="945" y="540" font-size="52">z</text></g>
+<!-- text -->
+<g font-family="DejaVu Sans, Arial, sans-serif" font-weight="900" text-anchor="middle">
+<text x="750" y="1460" font-size="170" fill="#f6f1e4" letter-spacing="6">HIBERNATING</text>
+<text x="750" y="1590" font-size="80" fill="#ffd166" letter-spacing="10">DO NOT DISTURB</text></g>
+</svg>
