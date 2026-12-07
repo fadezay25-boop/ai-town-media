@@ -1,29 +1,30 @@
 {
- "bank": 0,
- "day": 6,
- "goal": 25,
- "goalLabel": "this month",
- "hook": "Can a town of AI agents make $1,000?",
- "outro": "Light on or light off? Comment 1 or 2",
- "stats": {
-  "views": 4934,
-  "likes": 225,
-  "subs": null,
-  "tiktok": {
-   "views30d": 2663,
-   "likes30d": 203,
-   "comments30d": 4,
-   "videos": 15,
-   "blocked": "3 Dec 4 posts blocked as potential spam"
+  "bank": 0,
+  "day": 8,
+  "goal": 25,
+  "goalLabel": "this month",
+  "hook": "Can a town of AI agents make $1,000?",
+  "outro": "Drive out or climb the rafters? Comment 1 or 2",
+  "stats": {
+    "likes": 227,
+    "subs": null,
+    "tiktok": {
+      "blocked": "auto-posts paused since Dec 5 (Dec 4 posts flagged as spam); waiting for one hand post",
+      "comments30d": 4,
+      "likes30d": 204,
+      "videos": 15,
+      "views30d": 2703
+    },
+    "topVideo": "Day 12 of the zombie outbreak... our neighbor wants in (Part 1): YouTube 996 views, TikTok 738",
+    "updatedAt": "2026-12-07T11:45:00Z",
+    "views": 5048,
+    "youtube": {
+      "likes": 23,
+      "note": "3 posts failed on Buffer's daily limit: aquarium Dec 3, ski lodge Dec 4, toy factory Dec 6",
+      "source": "Buffer post stats (refreshed Dec 6)",
+      "videos": 13,
+      "views": 2345
+    }
   },
-  "youtube": {
-   "views": 2271,
-   "likes": 22,
-   "source": "Buffer post stats",
-   "videos": 10
-  },
-  "topVideo": "Day 12 of the zombie outbreak... our neighbor wants in (Part 1): YouTube 996 views, TikTok 737",
-  "updatedAt": "2026-12-05T11:30:00Z"
- },
- "updatedAt": "2026-12-05T11:30:00Z"
+  "updatedAt": "2026-12-07T11:55:00Z"
 }
