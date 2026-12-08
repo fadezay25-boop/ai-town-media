@@ -66,8 +66,10 @@
   "day": 1,
   "idea": "Whisper Lamppost in Lantern Park: say your biggest fear softly and it glows brighter. Grim checks it nightly. *shhh*",
   "liked": true,
-  "status": "liked",
-  "who": "fright"
+  "status": "built",
+  "who": "fright",
+  "lot": "river_e",
+  "builtDay": 9
  },
  {
   "day": 3,
