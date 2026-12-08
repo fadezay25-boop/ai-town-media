@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1500 1800">
+<g stroke-linecap="round">
+<path d="M1180 180 L760 520" stroke="#ffb84a" stroke-width="22"/><circle cx="760" cy="520" r="26" fill="#ffb84a"/>
+<path d="M1330 420 L1060 640" stroke="#f4efe2" stroke-width="14"/><circle cx="1060" cy="640" r="18" fill="#f4efe2"/>
+<path d="M560 160 L360 330" stroke="#f4efe2" stroke-width="12"/><circle cx="360" cy="330" r="15" fill="#f4efe2"/>
+<path d="M1000 300 L880 400" stroke="#ffb84a" stroke-width="10"/><circle cx="880" cy="400" r="12" fill="#ffb84a"/>
+</g>
+<g fill="#f4efe2"><circle cx="240" cy="520" r="9"/><circle cx="1260" cy="700" r="8"/><circle cx="420" cy="700" r="7"/><circle cx="1120" cy="200" r="7"/><circle cx="700" cy="230" r="8"/></g>
+<path d="M200 1240 Q750 1120 1300 1240 L1300 1300 Q750 1180 200 1300 Z" fill="#e0475b"/>
+<path d="M180 1300 Q750 1190 1320 1300" stroke="#2a2838" stroke-width="26" fill="none"/>
+<path d="M1300 1240 q90 -10 90 -110" stroke="#e0475b" stroke-width="40" fill="none" stroke-linecap="round"/>
+<ellipse cx="750" cy="1150" rx="380" ry="120" fill="#8a8fa0"/>
+<path d="M1080 1140 q170 -40 230 -170" stroke="#8a8fa0" stroke-width="80" fill="none" stroke-linecap="round"/>
+<path d="M1160 1110 q40 -20 60 -55 M1235 1050 q30 -30 40 -70" stroke="#2a2838" stroke-width="40" fill="none" stroke-linecap="round"/>
+<path d="M430 1180 Q600 1000 980 1120 L980 1260 L430 1260 Z" fill="#ffb84a"/>
+<path d="M430 1180 Q600 1000 980 1120" stroke="#e89a2a" stroke-width="18" fill="none"/>
+<circle cx="560" cy="980" r="190" fill="#8a8fa0"/>
+<path d="M410 860 l-40 -130 l130 70 z" fill="#8a8fa0"/><path d="M710 860 l40 -130 l-130 70 z" fill="#8a8fa0"/>
+<path d="M420 840 l-20 -70 l70 40 z" fill="#2a2838"/><path d="M700 840 l20 -70 l-70 40 z" fill="#2a2838"/>
+<path d="M390 960 Q560 880 730 960 Q700 1040 640 1010 Q560 980 480 1010 Q420 1040 390 960 Z" fill="#2a2838"/>
+<ellipse cx="560" cy="1060" rx="110" ry="80" fill="#f4efe2"/>
+<circle cx="490" cy="950" r="30" fill="#f4efe2"/><circle cx="630" cy="950" r="30" fill="#f4efe2"/>
+<circle cx="498" cy="942" r="15" fill="#2a2838"/><circle cx="638" cy="942" r="15" fill="#2a2838"/>
+<circle cx="504" cy="936" r="5" fill="#f4efe2"/><circle cx="644" cy="936" r="5" fill="#f4efe2"/>
+<ellipse cx="560" cy="1030" rx="26" ry="18" fill="#2a2838"/>
+<path d="M530 1075 q30 26 60 0" stroke="#2a2838" stroke-width="10" fill="none" stroke-linecap="round"/>
+<path d="M380 830 Q560 640 740 830 Q560 760 380 830 Z" fill="#e0475b"/>
+<rect x="370" y="815" width="380" height="50" rx="25" fill="#f4efe2"/>
+<circle cx="560" cy="660" r="44" fill="#f4efe2"/>
+<path d="M850 1060 q40 -60 100 -80" stroke="#8a8fa0" stroke-width="44" fill="none" stroke-linecap="round"/>
+<circle cx="960" cy="975" r="30" fill="#2a2838"/>
+<text x="750" y="1480" font-family="DejaVu Sans, Arial, sans-serif" font-size="150" font-weight="800" fill="#f4efe2" text-anchor="middle" letter-spacing="6">UP LATE</text>
+<text x="750" y="1650" font-family="DejaVu Sans, Arial, sans-serif" font-size="118" font-weight="800" fill="#ffb84a" text-anchor="middle" letter-spacing="4">FOR METEORS</text>
+</svg>
