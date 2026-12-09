@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Starlight Star Hop</title>
+<style>
+:root{--bg:#0b1030;--ink:#fff;--gold:#ffd84a}
+html,body{margin:0;height:100%;background:var(--bg);overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;font-family:"Trebuchet MS",system-ui,sans-serif;color:var(--ink)}
+canvas{display:block;width:100vw;height:100vh}
+.ui{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;pointer-events:none;padding:16px}
+.ui.hide{display:none}
+.panel{pointer-events:auto;background:rgba(10,14,40,.78);border:2px solid rgba(255,216,74,.5);border-radius:22px;padding:22px 26px;max-width:340px;box-shadow:0 12px 40px rgba(0,0,0,.5)}
+h1{margin:0 0 6px;font-size:38px;color:var(--gold);letter-spacing:1px;text-shadow:0 3px 0 #6a3a00}
+p{margin:8px 0;font-size:17px;line-height:1.35}
+button{pointer-events:auto;font:700 20px inherit;font-family:inherit;border:0;border-radius:14px;padding:12px 26px;margin:6px;background:var(--gold);color:#2a1a00;cursor:pointer;box-shadow:0 4px 0 #a07a10}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 #a07a10}
+#hud{position:fixed;top:10px;left:0;right:0;display:flex;justify-content:space-between;padding:0 16px;font-weight:800;font-size:22px;pointer-events:none;text-shadow:0 2px 4px #000}
+#snd{position:fixed;right:12px;bottom:12px;pointer-events:auto;background:rgba(255,255,255,.15);color:#fff;box-shadow:none;font-size:16px;padding:8px 12px}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="hud"><span id="sc">0</span><span id="bs">BEST 0</span></div>
+<div class="ui" id="title"><div class="panel">
+  <h1>STAR HOP</h1>
+  <p>Starlight Park, winter night. Help Glim the snow sprite hop from star to star up the sky.</p>
+  <p><b>Tap, click or press Space to jump.</b> Land on the next star!</p>
+  <button id="play">PLAY</button>
+</div></div>
+<div class="ui hide" id="over"><div class="panel">
+  <h1>FELL!</h1>
+  <p id="res"></p>
+  <button id="again">PLAY AGAIN</button>
+</div></div>
+<button id="snd">Sound: off</button>
+<script>
+(()=>{
+const cv=document.getElementById('c'),x=cv.getContext('2d');
+let W,H,DPR;
+function resize(){DPR=Math.min(2,window.devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;x.setTransform(DPR,0,0,DPR,0,0)}
+addEventListener('resize',resize);resize();
+const $=id=>document.getElementById(id);
+let best=0;try{best=+localStorage.getItem('starhop_best')||0}catch(e){}
+$('bs').textContent='BEST '+best;
+// sound (off by default), made in code
+let soundOn=false,ac=null;
+function beep(f,d=.1,type='sine',v=.15){if(!soundOn)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,ac.currentTime);o.frequency.exponentialRampToValueAtTime(f*1.5,ac.currentTime+d);g.gain.setValueAtTime(v,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
+$('snd').onclick=e=>{e.stopPropagation();soundOn=!soundOn;$('snd').textContent='Sound: '+(soundOn?'on':'off');beep(660)};
+// world
+const S=()=>Math.min(W,H*0.6)/400; // scale
+let stars=[],sprite,cam,score,state='title',t0,shake=0,parts=[],flakes=[],elapsed=0;
+for(let i=0;i<80;i++)flakes.push({x:Math.random(),y:Math.random(),r:1+Math.random()*2.5,v:.02+Math.random()*.05});
+function newStar(y,i){const s=S();const level=Math.min(1,elapsed/80);
+  const r=(26-8*level)*s;const move=i>3&&Math.random()<.25+.5*level;
+  return {x:W*(.25+Math.random()*.5),y,r,orb:(r+22*s),move,ph:Math.random()*6,amp:move?(40+60*level)*s:0,bx:0,hue:40+Math.random()*30}}
+function reset(){elapsed=0;score=0;stars=[];cam=0;const s=S();
+  let y=H*.75;for(let i=0;i<8;i++){const st=newStar(y,i);st.bx=st.x;stars.push(st);y-=(150+Math.random()*40)*s}
+  stars[0].x=stars[0].bx=W/2;
+  sprite={on:0,ang:-Math.PI/2,x:0,y:0,vx:0,vy:0,fly:false,dir:1,trail:[]};$('sc').textContent='0'}
+function spin(){return (1.6+1.6*Math.min(1,elapsed/75))}
+function jump(){if(state!=='play'||sprite.fly)return;const st=stars[sprite.on];const sp=(9+3*Math.min(1,elapsed/75))*S()*60;
+  sprite.fly=true;sprite.vx=Math.cos(sprite.ang)*sp;sprite.vy=Math.sin(sprite.ang)*sp;beep(520,.12,'triangle');
+  for(let i=0;i<10;i++)parts.push({x:sprite.x,y:sprite.y,vx:(Math.random()-.5)*200,vy:(Math.random()-.5)*200,l:.5,c:'#bfe8ff'})}
+function input(e){if(e)e.preventDefault();if(state==='play')jump()}
+cv.addEventListener('pointerdown',input);
+addEventListener('keydown',e=>{if(e.code==='Space'||e.code==='ArrowUp'){e.preventDefault();if(state==='play')jump();else if(state==='title')start();else if(state==='over')start()}});
+function start(){reset();state='play';$('title').classList.add('hide');$('over').classList.add('hide');t0=performance.now()}
+$('play').onclick=start;$('again').onclick=start;
+function die(){state='over';shake=18;beep(160,.4,'sawtooth',.2);
+  for(let i=0;i<30;i++)parts.push({x:sprite.x,y:sprite.y,vx:(Math.random()-.5)*500,vy:(Math.random()-.5)*500,l:1,c:'#ffd84a'});
+  if(score>best){best=score;try{localStorage.setItem('starhop_best',best)}catch(e){}}
+  $('bs').textContent='BEST '+best;
+  $('res').innerHTML='Stars hopped: <b>'+score+'</b><br>Best: <b>'+best+'</b>'+(score>=best&&score>0?'<br>New record!':'');
+  setTimeout(()=>{if(state==='over')$('over').classList.remove('hide')},650)}
+let last=performance.now();
+function step(now){const dt=Math.min(.05,(now-last)/1000);last=now;
+  if(state==='play'){elapsed+=dt;const s=S();
+    stars.forEach(st=>{if(st.move){st.ph+=dt*(1+elapsed/60);st.x=st.bx+Math.sin(st.ph)*st.amp}});
+    if(!sprite.fly){const st=stars[sprite.on];sprite.ang+=spin()*dt*sprite.dir;sprite.x=st.x+Math.cos(sprite.ang)*st.orb;sprite.y=st.y+Math.sin(sprite.ang)*st.orb}
+    else{sprite.x+=sprite.vx*dt;sprite.y+=sprite.vy*dt;
+      for(let i=sprite.on+1;i<stars.length;i++){const st=stars[i];const d=Math.hypot(sprite.x-st.x,sprite.y-st.y);
+        if(d<st.orb+6*s){sprite.fly=false;sprite.on=i;sprite.ang=Math.atan2(sprite.y-st.y,sprite.x-st.x);sprite.dir=Math.random()<.5?1:-1;
+          score++;$('sc').textContent=score;shake=6;beep(700+score*15,.15);
+          for(let k=0;k<16;k++)parts.push({x:st.x,y:st.y,vx:(Math.random()-.5)*300,vy:(Math.random()-.5)*300,l:.7,c:'#ffd84a'});
+          const top=stars[stars.length-1];const ns=newStar(top.y-(150+Math.random()*(40+60*Math.min(1,elapsed/80)))*s,stars.length);ns.bx=ns.x;stars.push(ns);break}}
+      if(sprite.x<-40||sprite.x>W+40||sprite.y-cam>H+60||sprite.y-cam< -H*0.8)die()}
+    const target=stars[sprite.on].y-H*.7;cam+=(target-cam)*Math.min(1,dt*3);
+    sprite.trail.push([sprite.x,sprite.y]);if(sprite.trail.length>14)sprite.trail.shift()}
+  parts.forEach(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=300*dt;p.l-=dt});parts=parts.filter(p=>p.l>0);
+  draw(now);requestAnimationFrame(step)}
+function draw(now){const s=S();
+  const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#070a24');g.addColorStop(1,'#1c2460');x.fillStyle=g;x.fillRect(0,0,W,H);
+  x.save();if(shake>0){x.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);shake*=.85;if(shake<.3)shake=0}
+  // snow
+  x.fillStyle='rgba(255,255,255,.7)';flakes.forEach(f=>{f.y+=f.v*.016;if(f.y>1)f.y=0;x.beginPath();x.arc(f.x*W,((f.y*H-cam*.2)%H+H)%H,f.r,0,7);x.fill()});
+  // ferris wheel + hills far below (parallax)
+  const by=H*1.05-cam*.3;x.fillStyle='#14183e';x.beginPath();x.ellipse(W*.3,by,W*.5,120*s,0,0,7);x.ellipse(W*.85,by+20,W*.4,110*s,0,0,7);x.fill();
+  const fx=W*.75,fy=by-170*s,fr=110*s;x.strokeStyle='rgba(255,216,74,.35)';x.lineWidth=4;x.beginPath();x.arc(fx,fy,fr,0,7);x.stroke();
+  for(let i=0;i<8;i++){const a=i/8*6.283+now/4000;x.beginPath();x.moveTo(fx,fy);x.lineTo(fx+Math.cos(a)*fr,fy+Math.sin(a)*fr);x.stroke();x.fillStyle=i%2?'#ff7ab0':'#7ae0ff';x.fillRect(fx+Math.cos(a)*fr-7,fy+Math.sin(a)*fr,14,12)}
+  x.translate(0,-cam);
+  // stars
+  stars.forEach((st,i)=>{if(st.y-cam>H+100||st.y-cam<-100)return;
+    x.strokeStyle=i===sprite.on?'rgba(255,216,74,.5)':'rgba(191,232,255,.25)';x.setLineDash([6,8]);x.lineWidth=2;x.beginPath();x.arc(st.x,st.y,st.orb,0,7);x.stroke();x.setLineDash([]);
+    const gl=x.createRadialGradient(st.x,st.y,0,st.x,st.y,st.r*2.4);gl.addColorStop(0,'rgba(255,230,140,.7)');gl.addColorStop(1,'rgba(255,230,140,0)');x.fillStyle=gl;x.beginPath();x.arc(st.x,st.y,st.r*2.4,0,7);x.fill();
+    x.fillStyle=`hsl(${st.hue},100%,65%)`;x.beginPath();for(let k=0;k<10;k++){const a=k/10*6.283-Math.PI/2+now/1500*(i%2?1:-1),rr=k%2?st.r*.5:st.r;x.lineTo(st.x+Math.cos(a)*rr,st.y+Math.sin(a)*rr)}x.closePath();x.fill();
+    x.fillStyle='#3a2200';x.beginPath();x.arc(st.x-st.r*.2,st.y-st.r*.05,2.4,0,7);x.arc(st.x+st.r*.2,st.y-st.r*.05,2.4,0,7);x.fill()});
+  // trail + sprite
+  if(state!=='title'){sprite.trail.forEach((p,i)=>{x.fillStyle=`rgba(191,232,255,${i/28})`;x.beginPath();x.arc(p[0],p[1],(4+i*.6)*s,0,7);x.fill()});
+    if(state==='play'||parts.length){const r=12*s;x.fillStyle='#f4fbff';x.beginPath();x.arc(sprite.x,sprite.y,r,0,7);x.fill();
+      x.fillStyle='#ff6a5a';x.beginPath();x.arc(sprite.x,sprite.y-r*.6,r*.8,Math.PI,0);x.fill();x.beginPath();x.arc(sprite.x,sprite.y-r*1.5,r*.3,0,7);x.fill();
+      x.fillStyle='#223';x.beginPath();x.arc(sprite.x-r*.35,sprite.y,2.2*s,0,7);x.arc(sprite.x+r*.35,sprite.y,2.2*s,0,7);x.fill()}}
+  parts.forEach(p=>{x.globalAlpha=Math.max(0,p.l);x.fillStyle=p.c;x.fillRect(p.x-3,p.y-3,6,6)});x.globalAlpha=1;
+  x.restore()}
+reset();requestAnimationFrame(step);
+})();
+</script>
+</body>
+</html>
