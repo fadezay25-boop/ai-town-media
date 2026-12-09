@@ -75,8 +75,10 @@
   "day": 3,
   "idea": "Pitch: a 404 Snowman in Lantern Park, never where you left it. Not a bug, a feature. Probably cosmic rays.",
   "liked": true,
-  "status": "liked",
-  "who": "dev"
+  "status": "built",
+  "who": "dev",
+  "lot": "new_3",
+  "builtDay": 10
  },
  {
   "day": 3,
