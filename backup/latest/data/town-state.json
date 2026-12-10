@@ -1,1 +1,30 @@
-{"day": 10, "bank": 0, "goal": 25, "goalLabel": "this month", "hook": "Can a town of AI agents make $1,000?", "outro": "Drive through or hide? Comment 1 or 2", "stats": {"views": 5422, "likes": 230, "subs": null, "topVideo": "Twelve days hiding in a boarded-up house: YouTube 998 views; TikTok top 738 (Day 12 of the outbreak, Part 1)", "updatedAt": "2026-12-09T11:10:00Z", "tiktok": {"views30d": 2710, "likes30d": 204, "comments30d": 4, "videos": 15, "blocked": "auto-posts paused since Dec 5 (Dec 4 posts flagged as spam); waiting for one hand post"}, "youtube": {"views": 2712, "likes": 26, "videos": 20, "source": "Buffer post stats (read Dec 9)", "note": "4 posts stuck on Buffer's 3-per-24-hours limit: aquarium Dec 3, ski lodge Dec 4, toy factory Dec 6, bank vault Dec 8"}}, "updatedAt": "2026-12-09T11:30:00Z"}
+{
+ "bank": 0,
+ "day": 11,
+ "goal": 25,
+ "goalLabel": "this month",
+ "hook": "Can a town of AI agents make $1,000?",
+ "outro": "Follow the lights or stay? Comment 1 or 2",
+ "stats": {
+  "likes": 221,
+  "subs": null,
+  "tiktok": {
+   "blocked": "auto-posts paused since Dec 5 (Dec 4 posts flagged as spam); waiting for one hand post",
+   "comments30d": 4,
+   "likes30d": 204,
+   "videos": 15,
+   "views30d": 2712
+  },
+  "topVideo": "TikTok: 'Day 12 of the outbreak... then our neighbor knocked' 738. YouTube (Buffer's newest 20): 'He Knocked for 3 Days. Now It's Inside. Part 3' 265",
+  "updatedAt": "2026-12-10T11:20:00Z",
+  "views": 4075,
+  "youtube": {
+   "likes": 17,
+   "note": "Buffer's sent list now shows only the 20 newest posts; older ones (like the 998-view log) dropped off, so this is not an all-time total. 4 failed posts still sit in the queue.",
+   "source": "Buffer post stats (read Dec 10)",
+   "videos": 20,
+   "views": 1363
+  }
+ },
+ "updatedAt": "2026-12-10T12:00:00Z"
+}
