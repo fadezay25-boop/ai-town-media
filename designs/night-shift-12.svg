@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1500 1800">
+<g font-family="DejaVu Sans,Arial,sans-serif" font-weight="900" text-anchor="middle">
+<text x="750" y="330" font-size="190" fill="#ffd84a" stroke="#1d1a26" stroke-width="14" paint-order="stroke">ON MY WAY</text>
+<g transform="translate(750,950)">
+<path d="M-520,330 Q-540,250 -440,240 L380,240 Q470,240 470,320 Q470,380 380,380 L-440,380 Q-520,380 -520,330Z" fill="#8fd0a0" stroke="#1d1a26" stroke-width="18"/>
+<path d="M-500,300 h-60" stroke="#e8eef8" stroke-width="16" stroke-linecap="round" opacity=".8"/>
+<path d="M-600,330 h-70 M-590,370 h-110" stroke="#e8eef8" stroke-width="14" stroke-linecap="round" opacity=".6"/>
+<circle cx="-40" cy="20" r="250" fill="#c8602a" stroke="#1d1a26" stroke-width="18"/>
+<path d="M-40,20 m0,-170 a170,170 0 1,1 -10,0 M-40,20 m0,-110 a110,110 0 1,0 10,0 M-40,20 m-50,0 a50,50 0 1,1 50,50" fill="none" stroke="#1d1a26" stroke-width="16" stroke-linecap="round"/>
+<path d="M-260,140 q-10,60 30,100" stroke="#1d1a26" stroke-width="16" fill="none" opacity=".5"/>
+<path d="M300,250 Q300,40 380,-10 Q460,-40 470,60 L470,260Z" fill="#8fd0a0" stroke="#1d1a26" stroke-width="18"/>
+<path d="M395,-10 L305,-115 M455,-5 L540,-105" stroke="#1d1a26" stroke-width="34" stroke-linecap="round"/><path d="M395,-10 L305,-115 M455,-5 L540,-105" stroke="#8fd0a0" stroke-width="16" stroke-linecap="round"/>
+<circle cx="300" cy="-125" r="32" fill="#8fd0a0" stroke="#1d1a26" stroke-width="14"/><circle cx="545" cy="-115" r="32" fill="#8fd0a0" stroke="#1d1a26" stroke-width="14"/>
+<path d="M285,-125 q15,12 30,0 M530,-115 q15,12 30,0" stroke="#1d1a26" stroke-width="10" fill="none" stroke-linecap="round"/>
+<path d="M395,90 q30,26 60,0" stroke="#1d1a26" stroke-width="12" fill="none" stroke-linecap="round"/>
+<circle cx="380" cy="60" r="14" fill="#ff8a8a" opacity=".6"/><circle cx="470" cy="60" r="14" fill="#ff8a8a" opacity=".6"/>
+<path d="M330,-30 L420,-330 L490,-20Z" fill="#7a5ae8" stroke="#1d1a26" stroke-width="16" stroke-linejoin="round"/>
+<path d="M350,-80 L460,-80 M375,-170 L440,-170" stroke="#ffd84a" stroke-width="18"/>
+<circle cx="420" cy="-345" r="30" fill="#ffd84a" stroke="#1d1a26" stroke-width="12"/>
+<path d="M210,170 L110,-120" stroke="#1d1a26" stroke-width="16" stroke-linecap="round"/>
+<g stroke="#ffd84a" stroke-width="14" stroke-linecap="round"><path d="M110,-120 l-60,-60 M110,-120 l0,-90 M110,-120 l60,-60 M110,-120 l-90,0 M110,-120 l90,0 M110,-120 l-60,60 M110,-120 l60,60"/></g>
+<circle cx="110" cy="-120" r="18" fill="#fff"/>
+</g>
+<text x="750" y="1580" font-size="250" fill="#f4f0e0" stroke="#1d1a26" stroke-width="16" paint-order="stroke">TO 2027</text>
+<text x="750" y="1700" font-size="70" fill="#ffd84a" stroke="#1d1a26" stroke-width="8" paint-order="stroke">NIGHT SHIFT · SLOW COUNTDOWN</text>
+</g>
+</svg>

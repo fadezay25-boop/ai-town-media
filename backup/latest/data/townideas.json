@@ -1,13 +1,4 @@
 {
- "t-seed1": {
-  "builtDay": 2,
-  "day": 1,
-  "idea": "A foggy lighthouse on the river that only turns on when someone tells a scary story nearby.",
-  "liked": true,
-  "lot": "river_w",
-  "status": "built",
-  "who": "fright"
- },
  "t-seed2": {
   "day": 1,
   "eventDay": 3,
@@ -16,33 +7,6 @@
   "status": "event",
   "when": "Every Friday, starting Dec 4",
   "who": "arcade"
- },
- "t-seed3": {
-  "builtDay": 4,
-  "day": 1,
-  "idea": "A rooftop telescope deck downtown where townspeople line up to see Saturn's rings.",
-  "liked": true,
-  "lot": "skyline",
-  "status": "built",
-  "who": "space"
- },
- "tmx5oj6iq": {
-  "builtDay": 5,
-  "day": 1,
-  "idea": "Mitten Swap Corner by the fountain: bring one lonely mitten, leave with a match and a Moon Caf\u00e9 cocoa coupon!",
-  "liked": true,
-  "lot": "new_1",
-  "status": "built",
-  "who": "flip"
- },
- "tmx5p7bin": {
-  "day": 1,
-  "eventDay": 6,
-  "idea": "Historic idea! A giant snowman lantern parade down Pine Hill, lit by 100 volunteers! Bank: $0. Spirit: MAGNIFICENT!",
-  "liked": true,
-  "status": "event",
-  "when": "Sat Dec 5, evening",
-  "who": "boss"
  },
  "tmx5p94jk": {
   "day": 1,
@@ -62,23 +26,23 @@
   "status": "built",
   "who": "boss"
  },
- "tmx5rmith": {
-  "builtDay": 9,
+ "t-seed3": {
+  "builtDay": 4,
   "day": 1,
-  "idea": "Whisper Lamppost in Lantern Park: say your biggest fear softly and it glows brighter. Grim checks it nightly. *shhh*",
+  "idea": "A rooftop telescope deck downtown where townspeople line up to see Saturn's rings.",
   "liked": true,
-  "lot": "river_e",
+  "lot": "skyline",
+  "status": "built",
+  "who": "space"
+ },
+ "t-seed1": {
+  "builtDay": 2,
+  "day": 1,
+  "idea": "A foggy lighthouse on the river that only turns on when someone tells a scary story nearby.",
+  "liked": true,
+  "lot": "river_w",
   "status": "built",
   "who": "fright"
- },
- "tmx6wv931": {
-  "builtDay": 10,
-  "day": 3,
-  "idea": "Pitch: a 404 Snowman in Lantern Park, never where you left it. Not a bug, a feature. Probably cosmic rays.",
-  "liked": true,
-  "lot": "new_3",
-  "status": "built",
-  "who": "dev"
  },
  "tmx6x1ori": {
   "builtDay": 11,
@@ -89,11 +53,49 @@
   "status": "built",
   "who": "builder"
  },
+ "tmx6wv931": {
+  "builtDay": 10,
+  "day": 3,
+  "idea": "Pitch: a 404 Snowman in Lantern Park, never where you left it. Not a bug, a feature. Probably cosmic rays.",
+  "liked": true,
+  "lot": "new_3",
+  "status": "built",
+  "who": "dev"
+ },
+ "tmx5oj6iq": {
+  "builtDay": 5,
+  "day": 1,
+  "idea": "Mitten Swap Corner by the fountain: bring one lonely mitten, leave with a match and a Moon Caf\u00e9 cocoa coupon!",
+  "liked": true,
+  "lot": "new_1",
+  "status": "built",
+  "who": "flip"
+ },
+ "tmx5rmith": {
+  "builtDay": 9,
+  "day": 1,
+  "idea": "Whisper Lamppost in Lantern Park: say your biggest fear softly and it glows brighter. Grim checks it nightly. *shhh*",
+  "liked": true,
+  "lot": "river_e",
+  "status": "built",
+  "who": "fright"
+ },
  "tmx6xej9h": {
+  "builtDay": 12,
   "day": 3,
   "idea": "Pitch: a gingerbread-brick warming hut on the free lot by the forest. Measured twice, snacked once. Sweet foundation!",
   "liked": true,
-  "status": "liked",
+  "lot": "new_5",
+  "status": "built",
   "who": "builder"
+ },
+ "tmx5p7bin": {
+  "day": 1,
+  "eventDay": 6,
+  "idea": "Historic idea! A giant snowman lantern parade down Pine Hill, lit by 100 volunteers! Bank: $0. Spirit: MAGNIFICENT!",
+  "liked": true,
+  "status": "event",
+  "when": "Sat Dec 5, evening",
+  "who": "boss"
  }
 }
