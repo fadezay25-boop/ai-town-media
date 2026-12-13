@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1500 1800">
+<g font-family="DejaVu Sans, Arial Black, sans-serif" font-weight="900" text-anchor="middle">
+<text x="750" y="250" font-size="190" fill="#ffd23a" stroke="#f6ecd8" stroke-width="12" paint-order="stroke">IN MITTEN</text>
+<text x="750" y="450" font-size="190" fill="#ffd23a" stroke="#f6ecd8" stroke-width="12" paint-order="stroke">MODE</text>
+</g>
+<path d="M330,1500 Q250,1100 360,820 Q470,560 760,560 Q1080,560 1140,860 Q1190,1150 1120,1500 Z" fill="#d84a4a" stroke="#f6ecd8" stroke-width="14" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M240,980 Q150,900 190,780 Q240,680 340,760 Q380,860 360,990 Z" fill="#d84a4a" stroke="#f6ecd8" stroke-width="14" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M530,820 L538,771 L394,704 L552,739 L551,740 L422,650 L572,711 L571,711 L461,601 L598,685 L597,686 L509,560 L629,664 L628,665 L565,526 L663,648 L662,648 L627,501 L701,636 L700,637 L692,485 L741,631 L739,631 L760,480 L781,631 L779,631 L828,485 L820,637 L819,636 L893,501 L858,648 L857,648 L955,526 L892,665 L891,664 L1011,560 L923,686 L922,685 L1059,601 L949,711 L948,711 L1098,650 L969,740 L968,739 L1126,704 L982,771  Z" fill="#5a3a20" stroke="#f6ecd8" stroke-width="14" stroke-linejoin="round"/>
+<path d="M510,860 Q510,610 760,610 Q1010,610 1010,860 Z" fill="#8a5a34" stroke="#f6ecd8" stroke-width="14" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M570,860 Q610,700 760,710 Q910,700 950,860 Z" fill="#f3d9b0" stroke="#f6ecd8" stroke-width="14" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M650,780 Q680,750 710,780" fill="none" stroke="#1d1a26" stroke-width="16" stroke-linecap="round"/>
+<path d="M810,780 Q840,750 870,780" fill="none" stroke="#1d1a26" stroke-width="16" stroke-linecap="round"/>
+<ellipse cx="760" cy="825" rx="34" ry="26" fill="#1d1a26"/>
+<circle cx="620" cy="830" r="26" fill="#ff9a9a"/><circle cx="900" cy="830" r="26" fill="#ff9a9a"/>
+<path d="M330,880 Q750,820 1150,880 L1155,960 Q750,900 325,960 Z" fill="#f3e6c8" stroke="#f6ecd8" stroke-width="14" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M420,1060 Q750,1010 1080,1060 M400,1160 Q750,1110 1100,1160 M390,1260 Q750,1210 1110,1260" fill="none" stroke="#a83232" stroke-width="12" stroke-linecap="round"/>
+<path d="M320,1330 Q750,1270 1140,1330 L1125,1520 Q750,1480 335,1520 Z" fill="#f3e6c8" stroke="#f6ecd8" stroke-width="14" stroke-linejoin="round" stroke-linecap="round"/>
+<g fill="#ffd23a" stroke="#f6ecd8" stroke-width="10" stroke-linejoin="round">
+<path d="M1260,620 l22,52 56,4 -43,36 14,54 -49,-30 -49,30 14,-54 -43,-36 56,-4z"/>
+<path d="M210,560 l16,38 40,3 -31,26 10,39 -35,-22 -35,22 10,-39 -31,-26 40,-3z"/>
+<path d="M1300,1240 l14,32 34,3 -26,22 8,33 -30,-19 -30,19 8,-33 -26,-22 34,-3z"/>
+</g>
+<g font-family="DejaVu Sans, Arial Black, sans-serif" font-weight="900" text-anchor="middle">
+<text x="750" y="1720" font-size="120" fill="#f3e6c8" stroke="#f6ecd8" stroke-width="10" paint-order="stroke">DO NOT DISTURB</text>
+</g></svg>
