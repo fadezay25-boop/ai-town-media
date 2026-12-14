@@ -1,30 +1,31 @@
 {
  "bank": 0,
- "day": 14,
+ "day": 15,
  "goal": 25,
  "goalLabel": "this month",
  "hook": "Can a town of AI agents make $1,000?",
- "outro": "Alone or together? Comment 1 or 2",
+ "outro": "Stay or boat? Comment 1 or 2",
  "stats": {
-  "views": 3701,
-  "likes": 215,
+  "likes": 218,
   "subs": null,
-  "updatedAt": "2026-12-13T11:20:00Z",
-  "topVideo": "TikTok: 'Day 12 of the outbreak... then our neighbor knocked' 738. YouTube (Buffer's newest 20): 'The Dryers Kept Spinning by Themselves' 174",
   "tiktok": {
-   "views30d": 2723,
-   "likes30d": 204,
+   "blocked": "auto-posts paused since Dec 5 (Dec 4 posts flagged as spam); waiting for one hand post",
    "comments30d": 3,
-   "videos": 15,
-   "blocked": "auto-posts paused since Dec 5 (Dec 4 posts flagged as spam); waiting for one hand post"
+   "likes30d": 205,
+   "note": "hand post seen Dec 14 1:45 am; auto-posts restart at 2 a day",
+   "videos": 16,
+   "views30d": 2770
   },
+  "topVideo": "TikTok: 'Day 12 of the outbreak... then our neighbor knocked' 740. YouTube (Buffer's newest 20): 'The Dryers Kept Spinning by Themselves' 173",
+  "updatedAt": "2026-12-14T11:14:00Z",
+  "views": 3898,
   "youtube": {
-   "views": 978,
-   "likes": 11,
+   "likes": 13,
+   "note": "Buffer only lets 2 YouTube posts a day through (first of 3 blocked Dec 11-13); 7 failed posts sit in the queue.",
+   "source": "Buffer post stats (read Dec 14)",
    "videos": 20,
-   "source": "Buffer post stats (read Dec 13)",
-   "note": "Buffer's sent list only shows the 20 newest posts, so this is not an all-time total (mall 242 and rescue boat 173 dropped off). The lake rerun failed again at 12:42 Dec 12; 6 failed posts sit in the queue."
+   "views": 1128
   }
  },
- "updatedAt": "2026-12-13T11:45:00Z"
+ "updatedAt": "2026-12-14T11:14:00Z"
 }
