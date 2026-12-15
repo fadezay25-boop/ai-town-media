@@ -1,0 +1,12 @@
+BEATS=[("DAY 1","The clock struck thirteen, and they all froze. I'm Nora. When the sirens started, my grandpa grabbed me and my best friend Eli, and ran us into the old clock tower."),
+("DAY 1","Grandpa had rung that bell for forty years. He pushed us up the ladder and put his key in my hand. Lock the hatch behind me, he said. Then he went back down to hold the door."),
+("DAY 1","He never came back up. From behind the big glass clock, we could see the whole town square. It was full of them. Hundreds. Arms out, shuffling through the snow."),
+("DAY 2","At sunset, they got inside. We heard them on the stairs. Scrape. Thump. Scrape. Eli shoved a toolbox onto the hatch, and we held our breath."),
+("DAY 2","Then it was midnight. The bell rang twelve times. And then, one more. Thirteen. And every single one of them stopped, like somebody had pressed pause."),
+("DAY 3","So we timed it. After the thirteenth bell, they stayed frozen for ten minutes. Ten minutes to get food. We tiptoed right past them, close enough to see the snow on their eyelashes."),
+("DAY 4","We made it back with soup, batteries, and one very squished birthday cake. Eli said, happy apocalypse. It was the first time we'd laughed in days."),
+("DAY 5","That's when I noticed the gears. They were covered in dust. Not one of them was moving. This clock had been broken the whole time. So who was ringing the bell?"),
+("DAY 5","That night, I watched the rope. At midnight, it pulled tight. Down. Up. Down. Somebody below us was pulling it."),
+("DAY 6","I climbed down with a flashlight. And there, in the little rope room, was Grandpa. His face was gray. His eyes were white. He was one of them now. But his hands still remembered the rope."),
+("DAY 6","When I was little, he rang twelve for the town, and one extra, just for me. Thirteen. Our secret goodnight. He'd been keeping us safe every single night, and he didn't even know it."),
+("DAY 6","Tonight, the rope snapped. The stairs are filling up. And someone is at our hatch, knocking, very softly. I counted. Thirteen knocks. Open it, or keep it locked? Comment 1 or 2.")]

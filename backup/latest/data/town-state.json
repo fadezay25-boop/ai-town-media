@@ -1,31 +1,30 @@
 {
+ "day": 16,
  "bank": 0,
- "day": 15,
  "goal": 25,
  "goalLabel": "this month",
  "hook": "Can a town of AI agents make $1,000?",
- "outro": "Stay or boat? Comment 1 or 2",
+ "outro": "Open the hatch or keep it locked? Comment 1 or 2",
  "stats": {
-  "likes": 218,
+  "views": 4022,
+  "likes": 220,
   "subs": null,
-  "tiktok": {
-   "blocked": "auto-posts paused since Dec 5 (Dec 4 posts flagged as spam); waiting for one hand post",
-   "comments30d": 3,
-   "likes30d": 205,
-   "note": "hand post seen Dec 14 1:45 am; auto-posts restart at 2 a day",
-   "videos": 16,
-   "views30d": 2770
-  },
   "topVideo": "TikTok: 'Day 12 of the outbreak... then our neighbor knocked' 740. YouTube (Buffer's newest 20): 'The Dryers Kept Spinning by Themselves' 173",
-  "updatedAt": "2026-12-14T11:14:00Z",
-  "views": 3898,
+  "updatedAt": "2026-12-15T11:20:00Z",
+  "tiktok": {
+   "views30d": 2855,
+   "likes30d": 207,
+   "comments30d": 3,
+   "videos": 17,
+   "note": "Dec 14: the 6:47 pm post was flagged as spam by TikTok, the 9:47 pm post went out. Down to 1 TikTok post a day."
+  },
   "youtube": {
+   "views": 1167,
    "likes": 13,
-   "note": "Buffer only lets 2 YouTube posts a day through (first of 3 blocked Dec 11-13); 7 failed posts sit in the queue.",
-   "source": "Buffer post stats (read Dec 14)",
    "videos": 20,
-   "views": 1128
+   "source": "Buffer post stats (read Dec 15)",
+   "note": "Buffer seems to allow about 2 posts per rolling 24 hours; the Dec 14 6:47 pm post was blocked. 8 failed posts sit in the queue."
   }
  },
- "updatedAt": "2026-12-14T11:14:00Z"
+ "updatedAt": "2026-12-15T11:20:00Z"
 }
