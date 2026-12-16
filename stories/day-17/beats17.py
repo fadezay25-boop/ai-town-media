@@ -1,0 +1,12 @@
+BEATS=[("DAY 1","Someone rings our doorbell at three in the morning. Every single night. And everyone else in this building is a zombie."),
+("DAY 1","I'm Theo. When the sirens started, I locked us in our ninth floor apartment. Me, my cousin Bex, and my little brother, Max. He's six."),
+("DAY 1","The elevator was dead. The stairs were packed. Through the peephole, we saw our neighbors, shuffling around in their slippers."),
+("DAY 2","Then, at three exactly. Ding dong. Bex and I dove under my bed and didn't breathe."),
+("DAY 2","When I finally checked the peephole, the hall was full of them. But not one was near our door."),
+("DAY 3","In the morning, the chain on our door was hanging loose. I said, Bex, did you touch that? She said, I thought you did."),
+("DAY 3","We had cereal with orange soda. Bex called it fizzy flakes. Max fell asleep in his bowl. He was always so tired."),
+("DAY 4","Ding dong. Again. So Bex wired up our old doorbell camera. At sunrise, we hit play."),
+("DAY 4","At two fifty-five, our own door opened. From the inside. And out walked Max. In his pajamas. Eyes closed. He was sleepwalking."),
+("DAY 4","He walked right through all of them. They just let him pass. Then he turned around, rang the bell, like Mom taught him, and came back in."),
+("DAY 5","That's when we got it. They hunt fear. A sleeping kid isn't scared of anything. That was our way out. Close your eyes. Breathe slow. Walk."),
+("DAY 5","We held hands at the door. Then the clock hit three. Ding dong. I looked down. Max was right here, wide awake. So who is ringing our doorbell? Open it, or stay quiet? Comment 1 or 2.")]
