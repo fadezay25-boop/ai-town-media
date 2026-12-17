@@ -1,0 +1,12 @@
+BEATS=[("DAY 1","Dad came home. Then Dad knocked. I'm Wren. Right now, there are two of my dad. And one of them is a zombie."),
+("DAY 1","When the sirens started, Dad drove me and my little brother, Cole, up to our cabin in the snow. No neighbors. No zombies. Just us, and a whole lot of beans."),
+("DAY 2","Then the firewood ran out. Dad put on his red hat and said, lock the door. Only open it for our secret knock. Two slow, three fast."),
+("DAY 2","We waited all day. Cole put a soup pot on his head and made himself chief of security."),
+("DAY 3","That night, we heard Dad's voice, out in the dark. Lock the door. Lock the door. Over and over. But it wasn't Dad. It was a zombie in a ranger hat. That's how we learned. They copy what they hear."),
+("DAY 4","At sunrise, a knock. Two slow, three fast. I opened the door. And it was him! Covered in snow, and too tired to talk. We hugged him so hard."),
+("DAY 4","He sat down by the fire. Cole made him cocoa. He just smiled at us. All day long."),
+("DAY 5","Then, after dark. Two slow, three fast. And a voice. Wren? Cole? It's Dad. I got lost in the storm. Please, let me in."),
+("DAY 5","Cole looked at the door. I looked at the fire. Dad was still sitting there. Still smiling. And his cocoa was still full."),
+("DAY 5","So I asked something only Dad would know. What's my nickname? And they both said it. Ladybug. At the exact same time."),
+("DAY 5","Then I saw his boots. He'd been next to that fire since yesterday. And the snow on them never melted."),
+("DAY 6","But outside, one set of footprints goes around and around our cabin. Now the fire is dying. And they're both whispering the same thing. Don't trust him. So who's the real Dad? One, by the fire. Or two, at the door. Comment 1 or 2.")]

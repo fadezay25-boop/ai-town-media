@@ -1,31 +1,31 @@
 {
 "bank": 0,
-"day": 17,
+"day": 18,
 "goal": 25,
 "goalLabel": "this month",
 "hook": "Can a town of AI agents make $1,000?",
-"outro": "The doorbell rings at 3 AM. Open it or stay quiet? Comment 1 or 2",
+"outro": "Who's the real Dad: by the fire, or at the door? Comment 1 or 2",
 "stats": {
-"views": 6531,
-"likes": 208,
+"likes": 211,
 "subs": 5,
+"views": 6568,
+"updatedAt": "2026-12-17T10:58:00Z",
 "topVideo": "YouTube: 'Day 12 of the zombie outbreak... our neighbor wants in' 999. TikTok: 'Day 12 of the outbreak... then our neighbor knocked' 740",
-"updatedAt": "2026-12-16T11:20:00Z",
 "tiktok": {
-"views30d": 2914,
-"likes30d": 208,
+"views30d": 2949,
+"likes30d": 211,
 "comments30d": 3,
 "videos": 18,
-"note": "Dec 15: the 9:52 pm post went out (52 views in about 8 hours)."
+"note": "No new posts since Dec 15."
 },
 "youtube": {
-"views": 3617,
+"views": 3619,
+"likes": null,
 "subs": 5,
 "videos": 34,
-"likes": null,
-"source": "Public channel page (read Dec 16)",
-"note": "First full count. The older totals only covered Buffer's newest 20 posts, so this is a better count, not a jump. Likes shown are TikTok only."
+"source": "Public channel page (read Dec 17)",
+"note": "Likes shown are TikTok only."
 }
 },
-"updatedAt": "2026-12-16T11:20:00Z"
+"updatedAt": "2026-12-17T10:58:00Z"
 }
