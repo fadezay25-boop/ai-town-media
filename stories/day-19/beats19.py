@@ -1,0 +1,11 @@
+BEATS=[("DAY 1","Every night at nine, someone knocks and says, tickets, please. I'm Theo. And the conductor has been a zombie since Tuesday."),
+("DAY 1","Our night train got stuck in a snowdrift, high in the mountains. Then the radio started screaming. My sister June, a grumpy old man named Mr. Bell, and I locked ourselves in the very last sleeping car."),
+("DAY 2","Our food was one snack cart. Pretzels, juice boxes, and forty bags of peanuts. June called it the Peanut Diet."),
+("DAY 2","At nine o'clock, a knock. Tickets, please. Through the little window, we saw him. Gray face. White eyes. Still wearing his hat."),
+("DAY 2","Mr. Bell used to work on trains. He whispered, rules are rules, and slid one ticket under the door. Punch. And the conductor walked away."),
+("DAY 3","So every night, one ticket. Punch. Footsteps. Gone. The others scratched at every door on the train, but never ours. He stood in front of it. Not on his train."),
+("DAY 4","Then, on night four, something changed. Punch. Then another knock. Tickets, please. Mr. Bell slid a second ticket. Punch. Knock."),
+("DAY 4","June counted on her fingers. There are three of us. But he wanted four tickets. He wasn't being rude. He was counting passengers."),
+("DAY 5","At sunrise, we heard a tiny cough. Above us. In the luggage rack, behind the suitcases. And a boot, sticking out."),
+("DAY 5","That boot had been there since day one. We'd been sleeping right under it, all week."),
+("DAY 5","Now it's nine o'clock again. He's knocking. We have one ticket left. And the luggage rack is whispering, please, don't tell him I'm here. Give the stranger the ticket, or tell the conductor? Comment 1 or 2.")]

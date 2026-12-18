@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Who's at the Door?</title>
+<style>
+html,body{margin:0;height:100%;background:#0b0f26;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;font-family:"Trebuchet MS",Verdana,sans-serif}
+canvas{display:block;margin:0 auto;background:#141a3a}
+</style></head><body>
+<canvas id="c"></canvas>
+<script>
+(()=>{
+const cv=document.getElementById('c'),cx=cv.getContext('2d');
+const W=540,H=960;let sc=1;
+function fit(){const r=Math.min(innerWidth/W,innerHeight/H);sc=r;const d=devicePixelRatio||1;
+ cv.style.width=W*r+'px';cv.style.height=H*r+'px';cv.width=W*r*d;cv.height=H*r*d;cx.setTransform(r*d,0,0,r*d,0,0)}
+addEventListener('resize',fit);fit();
+// ---------- storage + sound ----------
+let best=0;try{best=+localStorage.getItem('watd_best')||0}catch(e){}
+function saveBest(){try{localStorage.setItem('watd_best',best)}catch(e){}}
+let soundOn=false,ac=null;
+function beep(f,d=.12,type='square',v=.06,slide=0){if(!soundOn)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();
+ const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;if(slide)o.frequency.linearRampToValueAtTime(f+slide,ac.currentTime+d);
+ g.gain.value=v;g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+d);o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
+// ---------- game state ----------
+const COATS=['#e0a232','#2a9a8f','#7d8597','#c4553f','#6a5fc0','#3a6fd0','#d9734a'],HATS=['#ff6aa0','#3a6fd0','#ffd25a','#4f9a68','#e04a4a','#f4f4f4'];
+const TELLS=['skin','eyes','boots','coat'];
+const TIPS={skin:'Green skin!',eyes:'White eyes!',boots:'Frosty boots!',coat:'Torn coat!'};
+let state='title',score=0,lives=3,t0=0,elapsed=0,visitor=null,timer=0,limit=4,shake=0,parts=[],flash=null,msg='',msgT=0,streak=0,doorOpen=0,lastTip='';
+const snow=[...Array(70)].map(()=>({x:Math.random()*W,y:Math.random()*H,r:1+Math.random()*2.5,s:20+Math.random()*40}));
+function rnd(a){return a[Math.floor(Math.random()*a.length)]}
+function newVisitor(){
+ const diff=Math.min(1,elapsed/80);                       // ramps up over ~80 s
+ const zombie=Math.random()<.5;
+ let tells=[];
+ if(zombie){const n=diff<.25?3:diff<.55?2:1;tells=[...TELLS].sort(()=>Math.random()-.5).slice(0,n)}
+ limit=Math.max(1.3,4-2.7*diff);timer=limit;
+ visitor={zombie,tells,coat:rnd(COATS),hat:rnd(HATS),skin:rnd(['#f2c9a0','#c98d62','#8a5a3c','#f0c49c']),x:-120,tx:W/2,y:690,bob:0,leave:0,dir:0};
+}
+function start(){state='play';score=0;lives=3;elapsed=0;streak=0;parts=[];msg='Check them, then decide!';msgT=1.6;newVisitor()}
+function burst(x,y,c,n=18){for(let i=0;i<n;i++){const a=Math.random()*6.28,s=80+Math.random()*260;parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-120,l:.6+Math.random()*.5,c})}}
+function decide(letIn){
+ if(state!=='play'||!visitor||visitor.leave)return;
+ const right=letIn!==visitor.zombie;
+ if(right){score+=1+(timer>limit*.5?1:0);streak++;if(streak%5===0){msg='Streak x'+streak+'!';msgT=1}
+  burst(W/2,560,letIn?'#ffd25a':'#8fd2ff');beep(letIn?660:520,.1,'square',.05,240);flash={c:'rgba(120,255,160,.18)',t:.25}}
+ else{lives--;streak=0;shake=.35;flash={c:'rgba(255,60,60,.35)',t:.35};beep(140,.3,'sawtooth',.08,-80);
+  if(visitor.zombie){msg='Zombie! '+TIPS[visitor.tells[0]];burst(W/2,560,'#9adf7a',26)}else{msg='That was a real friend...'};msgT=1.4}
+ visitor.leave=1;visitor.dir=letIn?1:-1;doorOpen=letIn?1:0;
+ if(lives<=0){state='over';if(score>best){best=score;saveBest()}beep(110,.6,'triangle',.08,-60)}
+}
+// ---------- input: tap left/right half, swipe, keys ----------
+let sx=null,sy=null,lastTouch=0;
+function pos(e){const r=cv.getBoundingClientRect();const p=e.touches?e.touches[0]||e.changedTouches[0]:e;return{x:(p.clientX-r.left)/sc,y:(p.clientY-r.top)/sc}}
+function press(p){
+ if(p.x>W-80&&p.y<80){soundOn=!soundOn;beep(880,.08);return}
+ if(state==='title'){start();return}
+ if(state==='over'){if(p.y>620&&p.y<720)start();return}
+ decide(p.x<W/2);
+}
+cv.addEventListener('touchstart',e=>{e.preventDefault();const p=pos(e);sx=p.x;sy=p.y},{passive:false});
+cv.addEventListener('touchend',e=>{e.preventDefault();lastTouch=Date.now();const p=pos(e);if(sx!==null&&Math.abs(p.x-sx)>50&&state==='play'){decide(p.x<sx)}else press(p);sx=null},{passive:false});
+cv.addEventListener('mousedown',e=>{if(Date.now()-lastTouch<800)return;press(pos(e))});
+addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='a'){state==='play'?decide(true):start()}
+ else if(e.key==='ArrowRight'||e.key==='d'){state==='play'?decide(false):start()}
+ else if(e.key===' '||e.key==='Enter'){if(state!=='play')start()}else if(e.key==='m'){soundOn=!soundOn}});
+// ---------- drawing ----------
+function rr(x,y,w,h,r,f,s,lw=4){cx.beginPath();cx.roundRect(x,y,w,h,r);if(f){cx.fillStyle=f;cx.fill()}if(s){cx.lineWidth=lw;cx.strokeStyle=s;cx.stroke()}}
+function circ(x,y,r,f,s,lw=4){cx.beginPath();cx.arc(x,y,r,0,7);if(f){cx.fillStyle=f;cx.fill()}if(s){cx.lineWidth=lw;cx.strokeStyle=s;cx.stroke()}}
+function txt(t,x,y,size,c='#fff',stroke='#1d1a26'){cx.font=`900 ${size}px "Trebuchet MS",Verdana,sans-serif`;cx.textAlign='center';cx.lineJoin='round';cx.lineWidth=size/6;cx.strokeStyle=stroke;cx.strokeText(t,x,y);cx.fillStyle=c;cx.fillText(t,x,y)}
+const K='#1d1a26';
+function scene(dt){
+ const g=cx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#070b22');g.addColorStop(1,'#34437f');cx.fillStyle=g;cx.fillRect(0,0,W,H);
+ circ(110,250,34,'#fff3c8');
+ cx.fillStyle='#16302f';for(let i=0;i<7;i++){const x=i*90+10;cx.beginPath();cx.moveTo(x-60,520);cx.lineTo(x,330+(i%2)*40);cx.lineTo(x+60,520);cx.fill()}
+ // cabin wall + door
+ rr(-10,420,W+20,400,0,'#7a4c2e');for(let j=0;j<9;j++)rr(-10,420+j*44,W+20,40,18,'#8a5a34',K,3);
+ const dx=W/2-110,dy=380;rr(dx-14,dy-14,248,420,10,'#4a2c1c');
+ if(doorOpen>0){rr(dx,dy,220,400,4,'#ffd25a');cx.fillStyle='rgba(255,220,120,.25)';cx.fillRect(0,dy,W,420)}
+ else{rr(dx,dy,220,400,4,'#9a5f34',K);for(let i=1;i<4;i++){cx.fillStyle='rgba(0,0,0,.15)';cx.fillRect(dx+i*55,dy,4,400)}circ(dx+190,dy+210,12,'#f3cf6b',K,3)}
+ // porch snow
+ rr(-10,800,W+20,170,0,'#dbe6f5');rr(-10,790,W+20,24,12,'#eef4fc');
+ // windows glow (left: friends inside, right: locked)
+ rr(28,470,90,90,8,'#ffd25a',K,5);rr(W-118,470,90,90,8,'#2a3050',K,5);
+ cx.fillStyle='#fff';for(const f of snow){f.y+=f.s*dt;f.x+=Math.sin(f.y/40)*.3;if(f.y>H){f.y=-5;f.x=Math.random()*W}circ(f.x,f.y,f.r,'#fff')}
+}
+function person(v,t){
+ const x=v.x,y=v.y+Math.sin(v.bob)*4,z=v.zombie,T=v.tells;
+ cx.save();cx.translate(x,y);
+ const skin=z&&T.includes('skin')?'#a9c48f':v.skin;
+ // legs + boots
+ rr(-34,-80,28,80,8,'#2b2f4a',K,3);rr(6,-80,28,80,8,'#2b2f4a',K,3);
+ const boot=z&&T.includes('boots');
+ for(const bx of[-20,20]){cx.beginPath();cx.ellipse(bx,0,26,13,0,0,7);cx.fillStyle='#4a3020';cx.fill();cx.lineWidth=3;cx.strokeStyle=K;cx.stroke();
+  if(boot){circ(bx-10,-8,8,'#fff');circ(bx+6,-10,9,'#fff');circ(bx+16,-4,6,'#fff');cx.strokeStyle='#8fc8ff';cx.lineWidth=2;cx.beginPath();cx.moveTo(bx-4,-24);cx.lineTo(bx+4,-14);cx.moveTo(bx+4,-24);cx.lineTo(bx-4,-14);cx.stroke()}}
+ // arms
+ cx.lineCap='round';cx.lineWidth=26;cx.strokeStyle=K;const ay=z?-160:-100;
+ for(const s of[-1,1]){cx.beginPath();cx.moveTo(s*48,-170);cx.lineTo(s*(z?70:60),ay);cx.stroke()}
+ cx.lineWidth=19;cx.strokeStyle=v.coat;for(const s of[-1,1]){cx.beginPath();cx.moveTo(s*48,-170);cx.lineTo(s*(z?70:60),ay);cx.stroke();circ(s*(z?70:60),ay,12,skin,K,3)}
+ rr(-50,-200,100,130,30,v.coat,K,4);
+ if(z&&T.includes('coat')){cx.fillStyle='#1d1a26';cx.beginPath();cx.moveTo(-30,-100);cx.lineTo(-18,-86);cx.lineTo(-8,-100);cx.lineTo(4,-84);cx.lineTo(14,-100);cx.lineTo(14,-70);cx.lineTo(-30,-70);cx.fill();
+  cx.strokeStyle='#1d1a26';cx.lineWidth=4;cx.beginPath();cx.moveTo(20,-170);cx.lineTo(36,-150);cx.moveTo(36,-170);cx.lineTo(20,-150);cx.stroke()}
+ for(const yy of[-170,-140,-110])circ(10,yy,4,'#fff3c8');
+ // head
+ circ(0,-246,48,skin,K,4);
+ const we=z&&T.includes('eyes');
+ for(const s of[-18,18]){circ(s,-250,11,'#fff',K,3);if(!we){circ(s+(v.leave?v.dir*3:0),-248,5,K)}}
+ cx.lineWidth=4;cx.strokeStyle=K;cx.beginPath();if(z){cx.ellipse(0,-220,10,7,0,0,7);cx.fillStyle='#3a3a3a';cx.fill()}else{cx.arc(0,-226,12,.2,2.9)}cx.stroke();
+ // beanie
+ cx.beginPath();cx.moveTo(-50,-268);cx.quadraticCurveTo(-48,-322,0,-324);cx.quadraticCurveTo(48,-322,50,-268);cx.closePath();cx.fillStyle=v.hat;cx.fill();cx.stroke();
+ rr(-54,-284,108,22,11,v.hat,K,4);circ(0,-330,13,'#f4f4f4',K,3);
+ cx.restore();
+}
+function hud(){
+ txt(score,W/2,78,64,'#ffd25a');txt('BEST '+best,90,48,24,'#cfeeff');
+ for(let i=0;i<3;i++){const x=W-150+i*40;cx.font='30px serif';cx.textAlign='center';cx.globalAlpha=i<lives?1:.25;txt('♥',x,118,32,'#ff6a8a');cx.globalAlpha=1}
+ rr(W-70,16,54,46,12,'rgba(0,0,0,.35)');txt(soundOn?'♪':'×',W-43,52,30,soundOn?'#ffd25a':'#888');
+ if(visitor&&!visitor.leave){const f=Math.max(0,timer/limit);rr(70,140,W-140,20,10,'rgba(0,0,0,.4)');rr(70,140,(W-140)*f,20,10,f>.35?'#8fe08a':'#ff7a5a')}
+ rr(14,862,W/2-24,80,22,'#3a8a5a',K,5);txt('◀ LET IN',W/4+2,915,32,'#fff');
+ rr(W/2+10,862,W/2-24,80,22,'#b8403c',K,5);txt('KEEP OUT ▶',W*3/4-2,915,32,'#fff');
+ if(msgT>0){cx.globalAlpha=Math.min(1,msgT*2);txt(msg,W/2,210,34,'#fff');cx.globalAlpha=1}
+}
+let last=performance.now();
+function loop(now){
+ let dt=Math.min(.05,(now-last)/1000);last=now;
+ cx.save();if(shake>0){shake-=dt;cx.translate((Math.random()-.5)*16*shake/.35,(Math.random()-.5)*16*shake/.35)}
+ scene(dt);
+ if(state==='play'){
+  elapsed+=dt;msgT-=dt;doorOpen=Math.max(0,doorOpen-dt*1.5);
+  const v=visitor;v.bob+=dt*8;
+  if(!v.leave){v.x+=(v.tx-v.x)*Math.min(1,dt*7);if(Math.abs(v.x-v.tx)<20){timer-=dt;if(timer<=0){ // too slow: the zombie walks in, a friend gives up
+    if(v.zombie){lives--;shake=.35;flash={c:'rgba(255,60,60,.35)',t:.35};msg='Too slow! It walked in.';beep(140,.3,'sawtooth',.08,-80)}else{msg='Too slow! Friend left.';score=Math.max(0,score-1)}
+    msgT=1.2;streak=0;v.leave=1;v.dir=-1;if(lives<=0){state='over';if(score>best){best=score;saveBest()}}}}}
+  else{v.x+=v.dir*900*dt;if(v.x<-150||v.x>W+150)newVisitor()}
+  person(v);
+ }
+ for(const p of parts){p.l-=dt;p.vy+=500*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;circ(p.x,p.y,5,p.c)}parts=parts.filter(p=>p.l>0);
+ cx.restore();
+ if(flash){cx.fillStyle=flash.c;cx.fillRect(0,0,W,H);flash.t-=dt;if(flash.t<=0)flash=null}
+ if(state==='play')hud();
+ if(state==='title'){cx.fillStyle='rgba(8,10,30,.72)';cx.fillRect(0,0,W,H);txt("WHO'S AT",W/2,150,72,'#ffd25a');txt('THE DOOR?',W/2,230,72,'#ffd25a');
+  person({zombie:true,tells:['boots'],coat:'#2a9a8f',hat:'#ff6aa0',skin:'#c98d62',x:W/2,y:660,bob:now/120,leave:0,dir:0});
+  txt('Let friends in. Keep zombies out.',W/2,720,26);txt('Look closely: frosty boots, white eyes,',W/2,762,22,'#cfeeff');txt('green skin or a torn coat = ZOMBIE',W/2,792,22,'#cfeeff');
+  txt('TAP TO START',W/2,870,40,'#8fe08a');txt('Tap left/right, swipe, or use arrow keys',W/2,915,20,'#aab')}
+ if(state==='over'){cx.fillStyle='rgba(8,10,30,.8)';cx.fillRect(0,0,W,H);txt('DOOR CLOSED',W/2,330,60,'#ff7a5a');txt('Score '+score,W/2,430,52,'#ffd25a');txt('Best '+best,W/2,500,36,'#cfeeff');
+  rr(W/2-150,620,300,100,26,'#3a8a5a','#1d1a26',6);txt('PLAY AGAIN',W/2,685,38,'#fff')}
+ rr(W-70,16,54,46,12,'rgba(0,0,0,.35)');txt(soundOn?'♪':'×',W-43,52,30,soundOn?'#ffd25a':'#888');
+ requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+window.__game={get state(){return state},get score(){return score},get lives(){return lives}};
+})();
+</script></body></html>
