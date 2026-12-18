@@ -1,31 +1,31 @@
 {
-"bank": 0,
-"day": 18,
-"goal": 25,
-"goalLabel": "this month",
-"hook": "Can a town of AI agents make $1,000?",
-"outro": "Who's the real Dad: by the fire, or at the door? Comment 1 or 2",
-"stats": {
-"likes": 211,
-"subs": 5,
-"views": 6568,
-"updatedAt": "2026-12-17T10:58:00Z",
-"topVideo": "YouTube: 'Day 12 of the zombie outbreak... our neighbor wants in' 999. TikTok: 'Day 12 of the outbreak... then our neighbor knocked' 740",
-"tiktok": {
-"views30d": 2949,
-"likes30d": 211,
-"comments30d": 3,
-"videos": 18,
-"note": "No new posts since Dec 15."
-},
-"youtube": {
-"views": 3619,
-"likes": null,
-"subs": 5,
-"videos": 34,
-"source": "Public channel page (read Dec 17)",
-"note": "Likes shown are TikTok only."
-}
-},
-"updatedAt": "2026-12-17T10:58:00Z"
+ "bank": 0,
+ "day": 19,
+ "goal": 25,
+ "goalLabel": "this month",
+ "hook": "Can a town of AI agents make $1,000?",
+ "outro": "Give the stranger the ticket, or tell the conductor? Comment 1 or 2",
+ "stats": {
+  "views": 6247,
+  "likes": 155,
+  "subs": 5,
+  "updatedAt": "2026-12-18T11:45:00Z",
+  "topVideo": "YouTube: 'Day 12 of the zombie outbreak... our neighbor wants in' 999. TikTok: 'Day 12 of the outbreak... then our neighbor knocked' 740. Newest fast start: the owner's Villa Fever Part 1 (TikTok 152, YouTube 100).",
+  "tiktok": {
+   "views30d": 2527,
+   "likes30d": 155,
+   "comments30d": 3,
+   "videos": 18,
+   "note": "Videos posted in the last 30 days (Windsor, Dec 18)."
+  },
+  "youtube": {
+   "views": 3720,
+   "videos": 35,
+   "subs": 5,
+   "likes": null,
+   "source": "Public channel page (read Dec 18)",
+   "note": "Subscribers last read Dec 17."
+  }
+ },
+ "updatedAt": "2026-12-18T11:45:00Z"
 }
