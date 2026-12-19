@@ -1,0 +1,12 @@
+BEATS=[("DAY 1","Every night at midnight, the ski lift starts by itself. And every night, it brings someone up the mountain. I'm Nia."),
+("DAY 1","My little brother Sam and I were at ski camp when the sirens started down in the valley. The lodge cook, Mrs. Okafor, locked the big wooden doors. Nobody leaves my kitchen hungry, she said. Or at all."),
+("DAY 2","We had snow, a fireplace, and a whole closet full of hot chocolate. Sam made a sign. Lodge rules. Rule one. No zombies."),
+("DAY 2","At midnight, the lift groaned and started to move. All by itself. Empty chair after empty chair, swinging in the snow."),
+("DAY 3","Then one chair wasn't empty. A zombie in a bright yellow ski suit rode it all the way up, hopped off, and fell face first in the snow."),
+("DAY 3","It shuffled right up to our window. Mrs. Okafor raised a frying pan. But it walked straight past the lodge, and into the dark trees."),
+("DAY 4","Every night, one more. A zombie in goggles. A zombie with one ski. And each one walked into the same dark trees."),
+("DAY 5","Sam asked what none of us wanted to ask. Who keeps turning the lift on? The controls are in a little hut, at the bottom of the mountain."),
+("DAY 5","We found Mrs. Okafor's old binoculars. The light in the hut was on. And someone inside was waving. At us."),
+("DAY 6","At midnight, the lift started again. On the very first chair, someone was riding up with a flashlight. Blink. Three short, three long, three short. S O S."),
+("DAY 6","Mrs. Okafor whispered, that's a real person. But Sam was looking at the trees. Every zombie that ever rode up was standing at the edge of the woods. Waiting for that chair too."),
+("DAY 6","The chair is almost at the top. Do we run out and grab the rider, or flash our lights and tell them to go back down? Comment 1 or 2.")]
