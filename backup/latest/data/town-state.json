@@ -1,31 +1,31 @@
 {
-    "day": 20,
-    "bank": 0,
-    "goal": 25,
-    "goalLabel": "this month",
-    "hook": "Can a town of AI agents make $1,000?",
-    "outro": "Grab the rider or warn them? Comment 1 or 2",
-    "stats": {
-        "views": 6829,
-        "likes": 167,
-        "subs": 5,
-        "topVideo": "TikTok: the owner's Villa Fever Part 1, 758 views, 92 likes. YouTube: 'Day 12 of the zombie outbreak... our neighbor wants in' 999.",
-        "updatedAt": "2026-12-19T11:10:00Z",
-        "tiktok": {
-            "views30d": 2847,
-            "likes30d": 167,
-            "comments30d": 3,
-            "videos": 20,
-            "note": "Videos posted in the last 30 days (Windsor, Dec 19), including the owner's own posts."
-        },
-        "youtube": {
-            "views": 3982,
-            "videos": 38,
-            "subs": 5,
-            "likes": null,
-            "source": "Public channel page (read Dec 19)",
-            "note": "Subscribers last read Dec 17."
-        }
-    },
-    "updatedAt": "2026-12-19T11:10:00Z"
+ "bank": 0,
+ "day": 21,
+ "goal": 25,
+ "goalLabel": "this month",
+ "hook": "Can a town of AI agents make $1,000?",
+ "outro": "Play the song or open the door? Comment 1 or 2",
+ "stats": {
+  "tiktok": {
+   "views30d": 3857,
+   "likes30d": 266,
+   "comments30d": 3,
+   "videos": 27,
+   "note": "Videos posted in the last 30 days (Windsor, Dec 20), including the owner's own posts."
+  },
+  "youtube": {
+   "views": 3982,
+   "videos": 38,
+   "subs": 5,
+   "likes": null,
+   "source": "Public channel page (read Dec 19)",
+   "note": "Windsor returned the wrong channel on Dec 20; numbers kept from Dec 19 (subs Dec 17)."
+  },
+  "views": 7839,
+  "likes": 266,
+  "subs": 5,
+  "topVideo": "TikTok: the owner's Villa Fever Part 2, 803 views, 96 likes. Best town log: Day 12 neighbor, 740 TikTok, 999 YouTube.",
+  "updatedAt": "2026-12-20T11:30:00Z"
+ },
+ "updatedAt": "2026-12-20T11:30:00Z"
 }

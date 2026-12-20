@@ -1,0 +1,15 @@
+"""Turn an SVG shirt design into a transparent 4500x5400 PNG (print-on-demand size).
+Usage: python3 render_design.py design.svg out.png
+The SVG should use viewBox="0 0 1500 1800" and no background rect.
+"""
+import sys, shutil
+from playwright.sync_api import sync_playwright
+svg = open(sys.argv[1]).read()
+html = '<!DOCTYPE html><html><body style="margin:0;background:transparent">' + svg.replace('<svg ', '<svg width="1500" height="1800" ', 1) + '</body></html>'
+with sync_playwright() as p:
+    b = p.chromium.launch(executable_path=shutil.which("google-chrome") or shutil.which("chromium"))
+    pg = b.new_page(viewport={"width": 1500, "height": 1800}, device_scale_factor=3)
+    pg.set_content(html); pg.wait_for_timeout(300)
+    pg.screenshot(path=sys.argv[2], omit_background=True, clip={"x": 0, "y": 0, "width": 1500, "height": 1800})
+    b.close()
+print("wrote", sys.argv[2])
