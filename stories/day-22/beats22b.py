@@ -1,0 +1,12 @@
+BEATS=[("DAY 1","They can't walk on ice. Mostly. I'm Ravi, and I drive the ice machine at the town skating rink."),
+("DAY 1","When the outbreak hit, I grabbed my little sister Poppy from her skating lesson and we ran straight out onto the rink. The first one followed us. Two steps on the ice and, whoomp. Flat on its back."),
+("DAY 2","So that became the plan. We live in the middle of the rink. They crowd the boards, slipping and sliding, and never get past the blue line."),
+("DAY 2","Here's something true. Rink ice is only about an inch thick. Underneath are pipes full of freezing cold liquid that keep it solid. As long as the chiller hums, we're safe."),
+("DAY 3","We built a fort out of hockey nets and gym mats. Poppy named it Fort Penguin. Dinner was popcorn from the snack bar and cocoa from the vending machine."),
+("DAY 4","Then a goalie skated out of the locker room. Full pads. Mask down. She said her name was June, and she'd been hiding in there for three days."),
+("DAY 4","June taught Poppy to skate backwards. But she never took her mask off. Not to eat. Not to sleep."),
+("DAY 5","On day five, the chiller made a sound like a cough. Then it stopped. And the ice started to sweat."),
+("DAY 5","By night, there were puddles everywhere. The ones at the boards stopped slipping. One of them took a step. Then another."),
+("DAY 6","I fired up the ice machine and laid down a fresh coat of water. It froze just in time, and they slid back to the boards. But the tank only had one load left."),
+("DAY 6","Then June skated over, real slow, and lifted her mask. Her eyes were cloudy white. But she was smiling. And she held out a key. The key to the chiller room, right behind the crowd."),
+("DAY 6","Trust June and run for the chiller room, or stay on the last of the ice? Comment 1 or 2. Because out there, they can't walk on ice. Mostly.")]

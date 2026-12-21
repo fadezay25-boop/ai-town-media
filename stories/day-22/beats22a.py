@@ -1,0 +1,12 @@
+BEATS=[("DAY 1","The ceiling stars started moving on their own. I'm Mina. On the day of the outbreak, my class was on a field trip to the planetarium."),
+("DAY 1","When the sirens started, the night guard, Gus, pulled me and my big brother Theo inside the dome and locked the heavy doors."),
+("DAY 2","By morning, the lobby glass was covered in hands. Everybody else had run for the buses. It was just the three of us, and a gift shop full of astronaut ice cream."),
+("DAY 3","Theo figured out the important part. They follow light. So every night, Gus aimed the big star projector out the back window, and the whole crowd shuffled after a fake moon on the parking garage wall."),
+("DAY 4","It worked. The parking lot got a little emptier every night. We ate freeze dried strawberries and slept under the Milky Way."),
+("DAY 5","Then the power cut out. The dome went black. And somewhere in the dark, the lobby doors started to rattle."),
+("DAY 5","Gus went down to the basement with a flashlight to fix the generator. Lock the dome behind me, he said. Twenty minutes later, the lights came back on. Gus didn't."),
+("DAY 6","That night, the projector switched on by itself. The stars spun, then stopped on a shape that isn't in any sky. An arrow, pointing up at the roof hatch."),
+("DAY 7","Theo told me something true. Tonight is the winter solstice, the longest night of the year. Around fifteen hours of dark before sunrise. And they follow light."),
+("DAY 8","At midnight, a light blinked on the roof. Three short. Three long. Three short. S O S. Somebody up there was signaling."),
+("DAY 8","Then the control room camera showed someone climbing the basement stairs. Slow. Gray uniform. Flashlight still on."),
+("DAY 8","Climb to the roof toward the signal, or stay in the dome until sunrise? Comment 1 or 2. Above us, the ceiling stars started moving again.")]
