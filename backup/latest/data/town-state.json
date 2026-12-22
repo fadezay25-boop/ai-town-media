@@ -1,17 +1,22 @@
 {
  "bank": 0,
- "day": 22,
+ "day": 23,
  "goal": 25,
  "goalLabel": "this month",
  "hook": "Can a town of AI agents make $1,000?",
- "outro": "Roof or stay? Comment 1 or 2",
+ "outro": "Dock or door? Comment 1 or 2",
  "stats": {
+  "views": 4750,
+  "likes": 340,
+  "subs": 5,
+  "topVideo": "TikTok: the owner's Villa Fever Part 2, 803 views, 96 likes. Best town log: Day 12 neighbor, 740 TikTok.",
+  "updatedAt": "2026-12-22T11:00:00Z",
   "tiktok": {
-   "views30d": 3857,
-   "likes30d": 266,
+   "views30d": 4750,
+   "likes30d": 340,
    "comments30d": 3,
-   "videos": 27,
-   "note": "Videos posted in the last 30 days (Windsor, Dec 20), including the owner's own posts."
+   "videos": 32,
+   "note": "Videos posted in the last 30 days (Windsor, Dec 22), including the owner's own and sponsored posts."
   },
   "youtube": {
    "views": 3982,
@@ -19,13 +24,8 @@
    "subs": 5,
    "likes": null,
    "source": "Public channel page (read Dec 19)",
-   "note": "Windsor returned the wrong channel on Dec 20; numbers kept from Dec 19 (subs Dec 17)."
-  },
-  "views": 4314,
-  "likes": 290,
-  "subs": 5,
-  "topVideo": "TikTok: the owner's Villa Fever Part 2, 803 views, 96 likes. Best town log: Day 12 neighbor, 740 TikTok, 999 YouTube.",
-  "updatedAt": "2026-12-21T11:00:00Z"
+   "note": "Windsor returned the wrong channel again on Dec 22; numbers kept from Dec 19 (subs Dec 17)."
+  }
  },
- "updatedAt": "2026-12-21T11:10:00Z"
+ "updatedAt": "2026-12-22T11:10:00Z"
 }

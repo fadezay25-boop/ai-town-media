@@ -43,9 +43,9 @@
   "youtube": true
  },
  "postTimes": "12:42 pm, 5:12 pm, 8:12 pm",
- "posting": true,
+ "posting": false,
  "styles": "Outbreak only, survival-log format (owner, 2026-12-03): 'Zombie Outbreak: N Days Trapped in a <Place>', a new illustrated picture per day/beat, 75-120 s, 3 a day. See rules 18 and 19.",
- "updatedAt": "2026-12-03T20:30:00Z",
+ "updatedAt": "2026-12-20T11:20:00Z",
  "voices": {
   "scary": "bm_george",
   "scarySpeed": 1,
