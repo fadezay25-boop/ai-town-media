@@ -1,0 +1,87 @@
+"""Render one AI Town episode to a 1080x1920 MP4, voiced: every agent speaks their lines in their own free Kokoro voice,
+with Melody's original town music underneath.
+Usage: python3 render.py day.json out.mp4 [screenshot.png]
+day.json = {"state": {...}, "messages": [{"day","seq","from","to","text"}, ...], "builds": [...]}
+Voices need kokoro-onnx + the model files (tts.py gets them; set TTS_DIR or TTS_CACHE like for tts.py).
+If voices can't load, the episode renders with music only (same as before) and says so.
+"""
+import json, sys, os, subprocess, tempfile, shutil, re, time
+
+here = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, here)
+import sound
+
+VOICE = {"boss": ("am_onyx", 1.0), "bank": ("bm_lewis", 0.95), "dev": ("am_echo", 1.05), "space": ("am_michael", 1.0),
+         "studio": ("am_puck", 1.1), "fright": ("bm_george", 0.92), "tees": ("bf_isabella", 1.0), "arcade": ("af_bella", 1.08),
+         "builder": ("am_eric", 1.0), "flip": ("am_fenrir", 1.05), "market": ("am_liam", 1.0), "game": ("am_adam", 1.0),
+         "music": ("af_heart", 1.0), "proof": ("af_nicole", 1.0), "echo": ("af_river", 1.0), "comics": ("af_sky", 1.05),
+         "mayor": ("bf_alice", 0.95)}
+
+data = json.load(open(sys.argv[1]))
+out = sys.argv[2]
+shot = sys.argv[3] if len(sys.argv) > 3 else None
+tmp = tempfile.mkdtemp()
+
+
+def speakable(text):
+    t = re.sub(r"\*([^*]+)\*", r"\1", str(text))           # *whispers* -> whispers
+    t = re.sub(r"[^\w\s.,!?'$%:;()-]", " ", t)               # drop emoji and symbols
+    return re.sub(r"\s+", " ", t).strip()
+
+
+kokoro = None
+try:
+    sys.path.insert(0, here)
+    from kokoro_onnx import Kokoro
+    import soundfile as sf
+    d = os.environ.get("TTS_DIR", "tts_models")
+    if not os.path.exists(os.path.join(d, "voices-v1.0.bin")):
+        subprocess.run([sys.executable, os.path.join(here, "tts.py"), "/dev/null", os.devnull], capture_output=True)
+    kokoro = Kokoro(os.path.join(d, "kokoro-v1.0.int8.onnx"), os.path.join(d, "voices-v1.0.bin"))
+except Exception as e:
+    print("voices unavailable, rendering with music only:", str(e)[:120])
+
+# keep today's story messages in order until about 38 s of talking
+_day = (data.get("state") or {}).get("day", 1)
+_msgs = sorted([m for m in data.get("messages", []) if m.get("day") == _day], key=lambda m: m.get("seq", 0))
+kept, voices, t_ms = [], [], 1200
+for i, m in enumerate(_msgs):
+    dur_ms = max(3200, min(7000, 1600 + 45 * len(str(m.get("text", "")))))
+    wav = None
+    if kokoro:
+        try:
+            v, sp = VOICE.get(m.get("from"), ("am_michael", 1.0))
+            samples, sr = kokoro.create(speakable(m.get("text", "")), voice=v, speed=min(1.35, sp * 1.15), lang="en-us")
+            wav = os.path.join(tmp, f"v{i}.wav"); sf.write(wav, samples, sr)
+            m = dict(m, voiceMs=int(len(samples) / sr * 1000))
+            dur_ms = max(2200, m["voiceMs"] + 500)
+        except Exception as e:
+            print("voice failed for one line:", str(e)[:80]); wav = None
+    if kept and (t_ms - 1200) + dur_ms > 40000:
+        break
+    kept.append(m)
+    if wav:
+        voices.append((wav, t_ms / 1000))
+    t_ms += dur_ms
+data["messages"] = kept
+print(f"episode: {len(kept)}/{len(_msgs)} messages, about {(t_ms + 3500) / 1000:.0f}s, {len(voices)} voiced")
+
+html = open(os.path.join(here, "index.html")).read()
+inject = "<script>window.TOWN_DATA=" + json.dumps(data).replace("<", "\\u003c") + "</script>"
+html = html.replace("<script>\n{", inject + "\n<script>\n{", 1)
+page_path = os.path.join(tmp, "town.html")
+open(page_path, "w").write(html)
+
+W, H = 1080, 1920
+video = os.path.join(tmp, "frames.mp4")
+# frame-by-frame at a true 30 fps (sound.capture); the replay start time comes from the page's virtual clock
+vid_dur, wall = sound.capture(page_path, video, W, H, hash="#replay", snap=(2.5, shot) if shot else None,
+                              read="window.__replayWall||0", launch_args=["--autoplay-policy=no-user-gesture-required"])
+offset = (wall - sound.VCLOCK_EPOCH_MS - 1000) / 1000 if wall else 0.0
+offset = max(0.0, min(offset, 5.0))
+mix = sound.score("town", vid_dur, voices=[(w, at + offset) for w, at in voices], seed=_day)
+wav = os.path.join(tmp, "mix.wav"); sound.write_wav(wav, mix)
+master = sound.master(wav, os.path.join(tmp, "master.wav"))
+subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", video, "-i", master, "-map", "0:v", "-map", "1:a", "-shortest"]
+               + sound.VIDEO_ARGS + sound.AUDIO_ARGS + ["-movflags", "+faststart", out], check=True)
+print("wrote", out, "(voiced + music)" if voices else "(music only)", f"sync offset {offset:.2f}s")

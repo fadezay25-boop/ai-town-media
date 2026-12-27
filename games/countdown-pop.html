@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Countdown Pop</title>
+<meta name="claude:search" content="A one-thumb arcade game set over a snowy night town on New Year's Eve. Number balloons drift across the sky and you tap to fire a rocket from a sliding cannon, popping them in countdown order from 10 to 1. Wrong numbers cost a heart; finishing a countdown sets off fireworks and speeds things up. A casual balloon-pop timing game.">
+<style>
+html,body{margin:0;height:100%;background:#0b0f2a;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;font-family:"Trebuchet MS",system-ui,sans-serif}
+canvas{display:block;width:100vw;height:100vh}
+#ui{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;text-align:center;pointer-events:none}
+#ui.hide{display:none}
+.panel{background:rgba(15,18,48,.86);border:4px solid #ffd84a;border-radius:24px;padding:24px 28px;max-width:340px;pointer-events:auto;box-shadow:0 10px 0 rgba(0,0,0,.35)}
+h1{margin:0 0 6px;font-size:40px;color:#ffd84a;text-shadow:0 4px 0 #a0302a;letter-spacing:1px}
+p{margin:8px 0;font-size:17px;line-height:1.35}
+.btn{display:inline-block;margin-top:12px;padding:14px 34px;font-size:22px;font-weight:800;color:#1d1a26;background:#ffd84a;border:none;border-radius:16px;box-shadow:0 5px 0 #b08a20;cursor:pointer}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 #b08a20}
+#snd{position:fixed;top:10px;right:10px;width:44px;height:44px;border-radius:12px;border:3px solid #ffd84a;background:rgba(15,18,48,.8);color:#ffd84a;font-size:20px;cursor:pointer;z-index:5}
+.small{font-size:14px;opacity:.8}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<button id="snd" aria-label="Sound">🔇</button>
+<div id="ui"><div class="panel" id="panel">
+<h1>Countdown Pop</h1>
+<p>Pop the balloons in countdown order: <b>10, 9, 8 ... 1</b>!</p>
+<p class="small">Tap, click or press Space to launch a rocket straight up from the moving cannon. Wrong number costs a heart.</p>
+<p id="bestT" class="small"></p>
+<button class="btn" id="go">PLAY</button>
+</div></div>
+<script>
+(()=>{
+const cv=document.getElementById('c'),cx=cv.getContext('2d');
+let W=0,H=0,DPR=1;
+function resize(){DPR=Math.min(2,window.devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;cx.setTransform(DPR,0,0,DPR,0,0);}
+addEventListener('resize',resize);resize();
+// storage
+function loadBest(){try{return +localStorage.getItem('countdownPopBest')||0}catch(e){return 0}}
+function saveBest(v){try{localStorage.setItem('countdownPopBest',v)}catch(e){}}
+let best=loadBest();
+// sound (off by default)
+let AC=null,soundOn=false;
+const sndBtn=document.getElementById('snd');
+sndBtn.onclick=e=>{e.stopPropagation();soundOn=!soundOn;sndBtn.textContent=soundOn?'🔊':'🔇';if(soundOn&&!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(err){soundOn=false}}};
+function tone(f,d,type='sine',v=.15,slide=0){if(!soundOn||!AC)return;try{const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,AC.currentTime);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(40,f+slide),AC.currentTime+d);g.gain.setValueAtTime(v,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+d)}catch(e){}}
+function noise(d,v=.2){if(!soundOn||!AC)return;try{const b=AC.createBuffer(1,AC.sampleRate*d,AC.sampleRate),a=b.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=(Math.random()*2-1)*(1-i/a.length);const s=AC.createBufferSource(),g=AC.createGain();s.buffer=b;g.gain.value=v;s.connect(g);g.connect(AC.destination);s.start()}catch(e){}}
+const sLaunch=()=>tone(300,.25,'triangle',.12,500),sPop=n=>{noise(.25,.25);tone(500+n*40,.18,'square',.08)},sBad=()=>tone(160,.35,'sawtooth',.12,-80),sWin=()=>{[523,659,784,1046].forEach((f,i)=>setTimeout(()=>tone(f,.25,'triangle',.12),i*110))};
+// state
+let state='title',score=0,hearts=3,next=10,round=1,balloons=[],rockets=[],parts=[],texts=[],shake=0,t=0,cannonX=0,cannonDir=1,cool=0,elapsed=0,flash=0;
+const stars=[...Array(90)].map(()=>({x:Math.random(),y:Math.random()*.7,r:Math.random()*1.6+.4,p:Math.random()*6}));
+const COLORS=['#ff5a6a','#ffd84a','#5ac8ff','#7ae07a','#c86aff','#ff9a3a'];
+function speed(){return 1+Math.min(1.6,elapsed/55)+ (round-1)*.12}
+function spawnRound(){balloons=[];const nums=[];for(let n=10;n>=1;n--)nums.push(n);
+ // ensure needed number appears plus decoys; keep all 10 floating
+ nums.forEach((n,i)=>{const b=mkBalloon(n,0);b.x=W*(.08+.84*((i*0.37)%1));balloons.push(b)});}
+function mkBalloon(n,f){const lane=.16+Math.random()*.44;const dir=Math.random()<.5?1:-1;return{n,x:dir>0?-40-f*W:W+40+f*W,y:H*lane,dir,v:(30+Math.random()*40),wob:Math.random()*6,c:COLORS[n%COLORS.length],r:Math.max(24,Math.min(34,W*.075)),alive:true}}
+function start(){state='play';score=0;hearts=3;next=10;round=1;elapsed=0;rockets=[];parts=[];texts=[];cannonX=W/2;spawnRound();document.getElementById('ui').classList.add('hide');}
+function over(){state='over';if(score>best){best=score;saveBest(best)}const p=document.getElementById('panel');p.innerHTML=`<h1>Time's Up!</h1><p>Score: <b>${score}</b></p><p>Best: <b>${best}</b></p><p class="small">Tip: wait for the right number to slide over the cannon.</p><button class="btn" id="go">PLAY AGAIN</button>`;document.getElementById('go').onclick=e=>{e.stopPropagation();start()};document.getElementById('ui').classList.remove('hide');}
+document.getElementById('go').onclick=e=>{e.stopPropagation();start()};
+document.getElementById('bestT').textContent=best?('Best: '+best):'';
+function fire(){if(state!=='play'||cool>0)return;cool=.28;rockets.push({x:cannonX,y:H-90,v:H*1.25});sLaunch();burst(cannonX,H-90,'#ffd84a',8,120)}
+function burst(x,y,c,n=26,sp=260){for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,s=sp*(.3+Math.random()*.7);parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,l:.6+Math.random()*.6,c})}}
+function txt(x,y,s,c){texts.push({x,y,s,c,l:1})}
+addEventListener('pointerdown',e=>{if(e.target===sndBtn)return;if(state==='play'){e.preventDefault();fire()}},{passive:false});
+addEventListener('keydown',e=>{if(e.code==='Space'||e.code==='Enter'){e.preventDefault();if(state==='play')fire();else start()}});
+function hit(b){b.alive=false;if(b.n===next){const pts=10*round;score+=pts;burst(b.x,b.y,b.c,34,300);sPop(10-b.n);txt(b.x,b.y-40,'+'+pts,'#fff');shake=6;next--;
+  if(next===0){score+=50*round;sWin();flash=1;txt(W/2,H*.4,'HAPPY NEW YEAR!','#ffd84a');for(let k=0;k<6;k++)setTimeout(()=>burst(W*(.15+Math.random()*.7),H*(.15+Math.random()*.35),COLORS[k%6],50,380),k*120);round++;next=10;setTimeout(()=>{if(state==='play')spawnRound()},900)}}
+ else{hearts--;sBad();shake=14;burst(b.x,b.y,'#888',18,180);txt(b.x,b.y-40,'Need '+next+'!','#ff7a7a');setTimeout(()=>{if(state==='play'&&balloons.filter(x=>x.alive&&x.n===b.n).length===0)balloons.push(mkBalloon(b.n,Math.random()*.5))},700);if(hearts<=0)over()}}
+let last=performance.now();
+function step(now){const dt=Math.min(.05,(now-last)/1000);last=now;t+=dt;update(dt);draw();requestAnimationFrame(step)}
+function update(dt){parts.forEach(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=260*dt;p.l-=dt});parts=parts.filter(p=>p.l>0);texts.forEach(s=>{s.y-=40*dt;s.l-=dt*.8});texts=texts.filter(s=>s.l>0);shake*=.86;flash=Math.max(0,flash-dt*1.5);
+ if(state!=='play')return;elapsed+=dt;cool-=dt;const sp=speed();
+ cannonX+=cannonDir*W*.28*sp*dt;if(cannonX>W-40){cannonX=W-40;cannonDir=-1}if(cannonX<40){cannonX=40;cannonDir=1}
+ balloons.forEach(b=>{if(!b.alive)return;b.x+=b.dir*b.v*sp*dt;b.wob+=dt*2;if(b.dir>0&&b.x>W+60){b.x=-60;b.y=H*(.14+Math.random()*.46)}if(b.dir<0&&b.x<-60){b.x=W+60;b.y=H*(.14+Math.random()*.46)}});
+ rockets.forEach(r=>{r.y-=r.v*dt;parts.push({x:r.x+(Math.random()-.5)*6,y:r.y+16,vx:0,vy:60,l:.3,c:'#ffb02a'});
+  for(const b of balloons){if(b.alive&&Math.hypot(b.x-r.x,b.y+Math.sin(b.wob)*6-r.y)<b.r+6){r.dead=true;hit(b);break}}
+  if(r.y<-20)r.dead=true});rockets=rockets.filter(r=>!r.dead);
+}
+function drawTown(){const g=cx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#070b22');g.addColorStop(.7,'#2a2f6a');g.addColorStop(1,'#5a3a6a');cx.fillStyle=g;cx.fillRect(0,0,W,H);
+ stars.forEach(s=>{cx.globalAlpha=.4+.5*Math.abs(Math.sin(t+s.p));cx.fillStyle='#fff';cx.beginPath();cx.arc(s.x*W,s.y*H,s.r,0,7);cx.fill()});cx.globalAlpha=1;
+ // moon
+ cx.fillStyle='#fff3c8';cx.beginPath();cx.arc(W*.82,H*.1,26,0,7);cx.fill();cx.fillStyle='#070b22';cx.beginPath();cx.arc(W*.82+10,H*.1-6,22,0,7);cx.fill();
+ // skyline + clock tower
+ const base=H-70;cx.fillStyle='#1a1836';for(let i=0;i<9;i++){const bw=W/9,h=60+((i*53)%90);cx.fillRect(i*bw,base-h,bw-6,h);cx.fillStyle='#ffd84a';for(let k=0;k<3;k++)if((i+k)%2)cx.fillRect(i*bw+10+k*14,base-h+16,7,9);cx.fillStyle='#1a1836'}
+ cx.fillRect(W*.5-22,base-190,44,190);cx.beginPath();cx.moveTo(W*.5-30,base-190);cx.lineTo(W*.5,base-230);cx.lineTo(W*.5+30,base-190);cx.fill();
+ cx.fillStyle='#fff3c8';cx.beginPath();cx.arc(W*.5,base-160,15,0,7);cx.fill();cx.strokeStyle='#1d1a26';cx.lineWidth=3;cx.beginPath();cx.moveTo(W*.5,base-160);cx.lineTo(W*.5,base-172);cx.moveTo(W*.5,base-160);cx.lineTo(W*.5+8,base-160);cx.stroke();
+ cx.fillStyle='#e8eef8';cx.fillRect(0,base,W,H-base);}
+function drawBalloon(b){const y=b.y+Math.sin(b.wob)*6,r=b.r;cx.strokeStyle='rgba(255,255,255,.6)';cx.lineWidth=2;cx.beginPath();cx.moveTo(b.x,y+r);cx.quadraticCurveTo(b.x+6,y+r+20,b.x,y+r+36);cx.stroke();
+ cx.fillStyle=b.c;cx.strokeStyle='#1d1a26';cx.lineWidth=3;cx.beginPath();cx.ellipse(b.x,y,r*.86,r,0,0,7);cx.fill();cx.stroke();cx.fillStyle='rgba(255,255,255,.45)';cx.beginPath();cx.ellipse(b.x-r*.3,y-r*.35,r*.2,r*.3,-.5,0,7);cx.fill();
+ const isNext=b.n===next;cx.font=`900 ${r*1.05}px Trebuchet MS,sans-serif`;cx.textAlign='center';cx.textBaseline='middle';cx.lineWidth=5;cx.strokeStyle='#1d1a26';cx.strokeText(b.n,b.x,y+2);cx.fillStyle='#fff';cx.fillText(b.n,b.x,y+2);
+ if(isNext){cx.strokeStyle='#ffd84a';cx.lineWidth=3;cx.setLineDash([6,6]);cx.beginPath();cx.arc(b.x,y,r+8+Math.sin(t*6)*2,0,7);cx.stroke();cx.setLineDash([])}}
+function drawCannon(){const x=cannonX,y=H-70;cx.fillStyle='#e0483a';cx.strokeStyle='#1d1a26';cx.lineWidth=4;cx.beginPath();cx.roundRect?cx.roundRect(x-14,y-56,28,50,8):cx.rect(x-14,y-56,28,50);cx.fill();cx.stroke();cx.fillStyle='#3a3a5a';cx.beginPath();cx.arc(x,y-6,24,Math.PI,0);cx.fill();cx.stroke();
+ cx.strokeStyle='rgba(255,216,74,.18)';cx.lineWidth=2;cx.setLineDash([4,10]);cx.beginPath();cx.moveTo(x,y-60);cx.lineTo(x,0);cx.stroke();cx.setLineDash([])}
+function draw(){cx.save();if(shake>.5)cx.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);drawTown();
+ if(state!=='title'){balloons.forEach(b=>b.alive&&drawBalloon(b));rockets.forEach(r=>{cx.fillStyle='#ffd84a';cx.beginPath();cx.moveTo(r.x,r.y-14);cx.lineTo(r.x+7,r.y+8);cx.lineTo(r.x-7,r.y+8);cx.fill()});drawCannon()}
+ parts.forEach(p=>{cx.globalAlpha=Math.max(0,p.l);cx.fillStyle=p.c;cx.fillRect(p.x-2.5,p.y-2.5,5,5)});cx.globalAlpha=1;
+ texts.forEach(s=>{cx.globalAlpha=Math.max(0,s.l);cx.font='900 28px Trebuchet MS,sans-serif';cx.textAlign='center';cx.lineWidth=6;cx.strokeStyle='#1d1a26';cx.strokeText(s.s,s.x,s.y);cx.fillStyle=s.c;cx.fillText(s.s,s.x,s.y)});cx.globalAlpha=1;
+ if(flash>0){cx.fillStyle=`rgba(255,243,200,${flash*.35})`;cx.fillRect(0,0,W,H)}
+ if(state==='play'){cx.font='900 24px Trebuchet MS,sans-serif';cx.textAlign='left';cx.textBaseline='top';cx.lineWidth=5;cx.strokeStyle='#1d1a26';cx.fillStyle='#fff';cx.strokeText('Score '+score,14,14);cx.fillText('Score '+score,14,14);
+  cx.strokeText('❤'.repeat(hearts),14,46);cx.fillStyle='#ff5a6a';cx.fillText('❤'.repeat(hearts),14,46);
+  cx.textAlign='center';cx.font='900 30px Trebuchet MS,sans-serif';cx.fillStyle='#ffd84a';cx.strokeText('NEXT: '+next,W/2,14);cx.fillText('NEXT: '+next,W/2,14);cx.font='700 16px Trebuchet MS,sans-serif';cx.fillStyle='#fff';cx.strokeText('Round '+round,W/2,50);cx.fillText('Round '+round,W/2,50)}
+ cx.restore()}
+requestAnimationFrame(step);
+window.__game={start,fire,get state(){return state},get score(){return score},get next(){return next}};
+})();
+</script>
+</body>
+</html>

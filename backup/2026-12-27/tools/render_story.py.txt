@@ -1,0 +1,59 @@
+"""Render a story Short (1080x1920 MP4): animated scene + captions + narration + Melody's music and sound effects.
+Usage: python3 render_story.py story.json out.mp4
+story.json = {"theme": "scary"|"space"|"brand"|"game", "tag": "...", "title": "...", "text": "full script", "outro": "...", "audio": "optional narration.wav",
+              "scene": "optional. scary: lighthouse|house|forest|bridge|farm; space: planet|rocket|blackhole|sun; brand: pets|gaming|shop|city; game: an island map (picked from the words if left out)",
+              "music": optional false to leave the music out}
+Every theme plays over an animated cartoon scene with a reveal at the twist (no plain-text videos), the agent's mascot talks in the corner,
+and an original soundtrack (made in code by sound.py, nothing copied) plays under the voice.
+With "audio", captions and the mascot's mouth follow the narration (the voice starts after the 2.6 s title card).
+Needs story.html and sound.py in the same folder, playwright + google-chrome + ffmpeg + numpy.
+Dec 3: frames are rendered one by one at a true 30 fps (sound.capture), every caption gets its own camera shot,
+captions appear word by word, and the sound is polished and mastered to -14 LUFS, 48 kHz stereo.
+"""
+import json, sys, os, subprocess, tempfile, shutil
+here = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, here)
+try:
+    import sound
+except Exception as e:
+    sound = None
+    print('sound.py not found: rendering without music', e)
+data = json.load(open(sys.argv[1])); out = sys.argv[2]
+audio = data.get("audio")
+voice_dur = 0.0
+if audio and os.path.exists(audio):
+    voice_dur = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", audio], capture_output=True, text=True).stdout.strip() or 0)
+    if voice_dur > 0:
+        data["speechMs"] = int(voice_dur * 1000)
+        if sound:
+            data["env"] = sound.envelope(audio)
+else:
+    audio = None
+html = open(os.path.join(here, "story.html")).read()
+html = html.replace("<script>\n{", "<script>window.STORY=" + json.dumps(data).replace("<", "\\u003c") + "</script>\n<script>\n{", 1)
+tmp = tempfile.mkdtemp(); page = os.path.join(tmp, "s.html"); open(page, "w").write(html)
+v = os.path.join(tmp, "frames.mp4")
+vid_dur = sound.capture(page, v, 1080, 1920)
+speech = voice_dur if voice_dur else max(8.0, len(str(data.get("text", "")).split()) * 0.36)
+twist_at = 2.6 + speech * 0.8 + 0.3
+theme = data.get("theme", "brand")
+if sound is None:
+    mix = None
+elif data.get("music", True) is False:
+    mix = sound.score("none", vid_dur, audio, twist_at=None) if audio else None
+else:
+    mix = sound.score(theme, vid_dur, audio, voice_start=2.6, twist_at=twist_at, seed=abs(hash(data.get("title", ""))) % 10000)
+wav = os.path.join(tmp, "mix.wav")
+if mix is None and audio:
+    mix = sound.score("none", vid_dur, audio, voice_start=2.6, twist_at=None)
+final_audio = None
+if mix is not None:
+    sound.write_wav(wav, mix)
+    final_audio = sound.master(wav, os.path.join(tmp, "master.wav"))
+if final_audio:
+    cmd = ["ffmpeg", "-y", "-loglevel", "error", "-i", v, "-i", final_audio, "-map", "0:v", "-map", "1:a", "-shortest"]
+else:
+    cmd = ["ffmpeg", "-y", "-loglevel", "error", "-i", v, "-f", "lavfi", "-i", "anullsrc=r=48000:cl=stereo", "-shortest"]
+cmd += sound.VIDEO_ARGS + sound.AUDIO_ARGS + ["-movflags", "+faststart", out]
+subprocess.run(cmd, check=True)
+print("wrote", out, "(narrated" if audio else "(no voice", "+ music)" if mix is not None and data.get("music", True) is not False else ")")

@@ -1,0 +1,370 @@
+"""Melody's sound engine: original background music and sound effects, made from scratch in code.
+Nothing is sampled or copied, so it is safe to post anywhere and costs nothing.
+
+Usage (as a module):
+    import sound
+    mix = sound.score(theme, seconds, voice_wav=None, voice_start=2.6, twist_at=None, seed=1)
+    sound.write_wav(path, mix)
+theme: scary | space | brand | game | town | comic
+voice_wav: narration (any sample rate; resampled with ffmpeg) placed at voice_start seconds.
+twist_at: seconds; adds a hit (and thunder for scary) there.
+Or: python3 sound.py <theme> <seconds> out.wav [voice.wav] [twist_seconds]
+
+Also shared by the renderers (added Dec 3):
+    capture(html_path, out_mp4)  renders a page frame by frame at a true 30 fps (a virtual clock steps the page,
+                                 so a slow machine can never drop frames), instead of filming it live.
+    master(mix_wav, out_wav)     final loudness: -14 LUFS, peaks under -1.5 dB, 48 kHz stereo.
+    VIDEO_ARGS / AUDIO_ARGS      ffmpeg settings for the final MP4 (sharp 1080x1920 H.264, AAC 192k).
+"""
+import numpy as np, subprocess, tempfile, os, sys, wave
+
+SR = 44100
+
+
+def _t(n):
+    return np.arange(n) / SR
+
+
+def _env(n, a=0.01, r=0.4):
+    """attack then exponential decay"""
+    t = _t(n)
+    e = np.minimum(1, t / max(a, 1e-4)) * np.exp(-t / max(r, 1e-4))
+    return e
+
+
+def _note(f):
+    return 440.0 * 2 ** ((f - 69) / 12)
+
+
+def _sine(freq, n, phase=0):
+    return np.sin(2 * np.pi * freq * _t(n) + phase)
+
+
+def _pluck(freq, dur, bright=0.5, r=0.5):
+    n = int(dur * SR)
+    s = _sine(freq, n) + bright * 0.5 * _sine(freq * 2, n) + bright * 0.25 * _sine(freq * 3, n)
+    return s * _env(n, 0.004, r)
+
+
+def _bell(freq, dur, r=1.2):
+    n = int(dur * SR)
+    s = _sine(freq, n) + 0.5 * _sine(freq * 2.76, n) + 0.25 * _sine(freq * 5.4, n)
+    return s * _env(n, 0.002, r)
+
+
+def _pad(freqs, dur, a=0.8, r=1.2):
+    n = int(dur * SR)
+    s = sum(_sine(f, n) + 0.5 * _sine(f * 1.003, n) for f in freqs) / max(1, len(freqs))
+    t = _t(n)
+    e = np.minimum(1, t / a) * np.minimum(1, (dur - t) / r).clip(0, 1)
+    return s * e
+
+
+def _kick(n=None):
+    n = n or int(0.35 * SR)
+    t = _t(n)
+    f = 110 * np.exp(-t * 18) + 45
+    return np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-t * 9)
+
+
+def _hat(rng, n=None):
+    n = n or int(0.06 * SR)
+    noise = rng.standard_normal(n)
+    noise = np.diff(noise, prepend=0)  # brighter
+    return noise * np.exp(-_t(n) * 60) * 0.35
+
+
+def _lowpass(x, k=0.05):
+    y = np.empty_like(x)
+    acc = 0.0
+    for i in range(len(x)):
+        acc += k * (x[i] - acc)
+        y[i] = acc
+    return y
+
+
+def _lp_fast(x, width):
+    """cheap low-pass: moving average"""
+    if width < 2:
+        return x
+    c = np.cumsum(np.insert(x, 0, 0.0))
+    y = (c[width:] - c[:-width]) / width
+    return np.concatenate([y, np.full(width - 1, y[-1] if len(y) else 0)])
+
+
+def _echo(x, delay=0.28, fb=0.35, mix=0.35):
+    d = int(delay * SR)
+    y = x.copy()
+    for k in range(1, 5):
+        g = fb ** k
+        if d * k >= len(x):
+            break
+        y[d * k:] += x[:-d * k] * g * mix / fb
+    return y
+
+
+def _add(buf, sig, at):
+    i = int(at * SR)
+    if i >= len(buf) or i < 0:
+        return
+    j = min(len(buf), i + len(sig))
+    buf[i:j] += sig[: j - i]
+
+
+def music(theme, seconds, seed=1):
+    rng = np.random.default_rng(seed)
+    n = int(seconds * SR) + SR
+    buf = np.zeros(n)
+    if theme == "scary":
+        t = _t(n)
+        lfo = 0.6 + 0.4 * np.sin(2 * np.pi * 0.07 * t)
+        buf += (0.5 * np.sin(2 * np.pi * 55 * t) + 0.35 * np.sin(2 * np.pi * 55.6 * t) + 0.25 * np.sin(2 * np.pi * 82.4 * t)) * lfo * 0.5
+        scale = [69, 72, 74, 76, 79, 81, 84]  # A minor pentatonic, music-box register
+        tt = 0.8
+        while tt < seconds:
+            f = _note(scale[rng.integers(len(scale))] + 12)
+            _add(buf, _bell(f, 2.2, r=0.9) * 0.22, tt)
+            tt += rng.choice([0.6, 0.9, 1.2, 1.8])
+        wind = _lp_fast(rng.standard_normal(n), 400) * 6
+        buf += wind * (0.5 + 0.5 * np.sin(2 * np.pi * 0.11 * t)) * 0.25
+        buf = _echo(buf, 0.42, 0.45, 0.4)
+    elif theme == "space":
+        chords = [[60, 64, 67, 71], [57, 60, 64, 67], [53, 57, 60, 64], [55, 59, 62, 67]]
+        tt, i = 0.0, 0
+        while tt < seconds:
+            _add(buf, _pad([_note(m - 12) for m in chords[i % 4]], 4.4, a=1.2, r=1.4) * 0.5, tt)
+            for k in range(8):
+                m = chords[i % 4][k % 4] + 12 + (12 if k % 3 == 2 else 0)
+                _add(buf, _bell(_note(m), 1.2, r=0.5) * 0.08, tt + k * 0.5)
+            tt += 4.0
+            i += 1
+        buf = _echo(buf, 0.5, 0.5, 0.5)
+    elif theme in ("brand", "comic", "town"):
+        bpm = 104 if theme == "town" else 112
+        beat = 60 / bpm
+        prog = [[60, 64, 67], [57, 60, 64], [53, 57, 60], [55, 59, 62]]
+        tt, b = 0.0, 0
+        while tt < seconds:
+            ch = prog[(b // 8) % 4]
+            if b % 2 == 0:
+                _add(buf, _kick() * (0.55 if theme != "town" else 0.35), tt)
+            if b % 2 == 1:
+                _add(buf, _hat(rng) * 0.8, tt)
+            m = ch[(b * 2) % 3] + (12 if b % 4 == 3 else 0)
+            _add(buf, _pluck(_note(m), beat * 1.5, bright=0.7, r=0.25) * 0.18, tt)
+            if b % 8 == 0:
+                _add(buf, _pluck(_note(ch[0] - 24), beat * 7, bright=0.2, r=1.4) * 0.35, tt)
+            if theme == "town" and b % 4 == 0:
+                _add(buf, _bell(_note(ch[2] + 24), 1.5, r=0.6) * 0.06, tt + beat / 2)
+            tt += beat / 2
+            b += 1
+        buf = _echo(buf, beat * 0.75, 0.3, 0.25)
+    elif theme == "game":
+        beat = 60 / 124
+        tt, b = 0.0, 0
+        bass = [45, 45, 48, 43]
+        while tt < seconds:
+            if b % 4 == 0:
+                _add(buf, _kick() * 0.6, tt)
+            _add(buf, _hat(rng) * (0.9 if b % 2 else 0.5), tt)
+            if b % 2 == 0:
+                f = _note(bass[(b // 16) % 4])
+                nn = int(beat * SR * 0.45)
+                saw = (2 * ((_t(nn) * f) % 1) - 1) * _env(nn, 0.005, 0.18)
+                _add(buf, _lp_fast(saw, 12) * 0.35, tt)
+            tt += beat / 2
+            b += 1
+    elif theme == "none":
+        return np.zeros(int(seconds * SR))
+    else:
+        buf += _pad([_note(60), _note(67)], seconds, a=2, r=2) * 0.3
+    # fade in / out
+    fade = int(0.8 * SR)
+    buf[:fade] *= np.linspace(0, 1, fade)
+    end = int(seconds * SR)
+    buf[max(0, end - fade * 2):end] *= np.linspace(1, 0, min(end, fade * 2))
+    buf[end:] = 0
+    return buf[:end]
+
+
+def whoosh(rng, dur=0.7):
+    n = int(dur * SR)
+    noise = rng.standard_normal(n)
+    t = _t(n)
+    env = np.sin(np.pi * t / dur) ** 2
+    lo = _lp_fast(noise, 30)
+    hi = noise - _lp_fast(noise, 6)
+    mixr = t / dur
+    return (lo * (1 - mixr) * 3 + hi * mixr * 0.6) * env * 0.5
+
+
+def hit(rng, scary=False):
+    n = int(1.6 * SR)
+    t = _t(n)
+    boom = np.sin(2 * np.pi * (55 * t + 30 * np.exp(-t * 6) / 6)) * np.exp(-t * 3.5)
+    noise = _lp_fast(rng.standard_normal(n), 60 if scary else 20) * np.exp(-t * (1.5 if scary else 6)) * (4 if scary else 2)
+    return (boom * 0.9 + noise * 0.4) * 0.7
+
+
+# narration polish: cut rumble, less mud, a bit of presence, gentle compression so every word is even
+VOICE_FX = ("highpass=f=75,equalizer=f=220:t=q:w=1.2:g=-2,equalizer=f=3200:t=q:w=1.4:g=3,"
+            "equalizer=f=9000:t=q:w=1:g=1.5,acompressor=threshold=-22dB:ratio=3:attack=6:release=90:makeup=3")
+
+
+def _load_wav(path, fx=None):
+    tmp = tempfile.mktemp(suffix=".wav")
+    af = ["-af", fx] if fx else []
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", path] + af + ["-ac", "1", "-ar", str(SR), "-f", "wav", tmp], check=True)
+    with wave.open(tmp) as w:
+        a = np.frombuffer(w.readframes(w.getnframes()), dtype=np.int16).astype(np.float64) / 32768
+    os.remove(tmp)
+    return a
+
+
+def score(theme, seconds, voice_wav=None, voice_start=2.6, twist_at=None, seed=1, voices=None):
+    """Full soundtrack: music bed (ducked under the voice) + sound effects + narration.
+    voices: optional list of (wav_path, start_seconds) for several speakers (town episode)."""
+    rng = np.random.default_rng(seed)
+    n = int(seconds * SR)
+    bed = music(theme, seconds, seed)
+    voice = np.zeros(n)
+    parts = []
+    if voice_wav:
+        parts.append((voice_wav, voice_start))
+    for p in voices or []:
+        parts.append(p)
+    for path, at in parts:
+        _add(voice, _load_wav(path, VOICE_FX), at)
+    # loudness: voice steady and clear, music a quiet bed that dips further while someone talks
+    spoken = voice[np.abs(voice) > 0.01]
+    if len(spoken):
+        voice *= 0.14 / (np.sqrt(np.mean(spoken ** 2)) + 1e-9)
+    bed_rms = np.sqrt(np.mean(bed[: n] ** 2)) + 1e-9
+    level = {"scary": 0.065, "space": 0.06, "brand": 0.055, "comic": 0.06, "town": 0.05, "game": 0.055}.get(theme, 0.05)
+    talk = _lp_fast(np.abs(voice), 4000)
+    duck = 1 - 0.6 * np.clip(talk / (talk.max() + 1e-9) * 3, 0, 1)
+    mix = bed[:n] / bed_rms * level * duck
+    sfx = np.zeros(n)
+    _add(sfx, whoosh(rng) * 0.35, 0.15)
+    if twist_at:
+        _add(sfx, hit(rng, scary=(theme == "scary")) * (0.45 if theme == "scary" else 0.28), twist_at)
+    mix += sfx + voice
+    peak = np.max(np.abs(mix)) + 1e-9
+    if peak > 0.97:
+        mix *= 0.97 / peak
+    return mix
+
+
+def envelope(path, fps=20):
+    """loudness per 1/fps second (0..1) for mouth movement"""
+    a = _load_wav(path)
+    step = SR // fps
+    m = [float(np.sqrt(np.mean(a[i:i + step] ** 2))) for i in range(0, len(a), step)]
+    top = max(m) if m else 1
+    return [round(min(1.0, v / (top * 0.7 + 1e-9)), 2) for v in m]
+
+
+def write_wav(path, x):
+    pcm = (np.clip(x, -1, 1) * 32767).astype(np.int16)
+    with wave.open(path, "w") as w:
+        w.setnchannels(1)
+        w.setsampwidth(2)
+        w.setframerate(SR)
+        w.writeframes(pcm.tobytes())
+
+
+VIDEO_ARGS = ["-c:v", "libx264", "-preset", "medium", "-crf", "19", "-maxrate", "7M", "-bufsize", "14M",
+              "-pix_fmt", "yuv420p", "-r", "30", "-profile:v", "high"]
+AUDIO_ARGS = ["-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-ac", "2"]
+
+
+def master(mix_wav, out_wav, lufs=-14.0, tp=-1.5):
+    """Two-pass loudness normalisation to platform level (-14 LUFS), 48 kHz stereo."""
+    import json as _j
+    r = subprocess.run(["ffmpeg", "-hide_banner", "-i", mix_wav, "-af", f"loudnorm=I={lufs}:TP={tp}:LRA=11:print_format=json",
+                        "-f", "null", "-"], capture_output=True, text=True)
+    try:
+        m = _j.loads(r.stderr[r.stderr.rindex("{"):r.stderr.rindex("}") + 1])
+        af = (f"loudnorm=I={lufs}:TP={tp}:LRA=11:measured_I={m['input_i']}:measured_TP={m['input_tp']}:"
+              f"measured_LRA={m['input_lra']}:measured_thresh={m['input_thresh']}:offset={m['target_offset']}:linear=true")
+    except Exception:
+        af = f"loudnorm=I={lufs}:TP={tp}:LRA=11"
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", mix_wav, "-af", af + ",aresample=48000",
+                    "-ar", "48000", "-ac", "2", out_wav], check=True)
+    return out_wav
+
+
+# Virtual clock: the page's timers, requestAnimationFrame, performance.now/Date.now and CSS transitions
+# all follow __step(ms), so each captured frame is exactly 1/30 s apart no matter how slow the machine is.
+VCLOCK_EPOCH_MS = 1767225600000   # Date.now() in the page = this + 1000 + seconds into the video * 1000
+_VCLOCK = r"""(()=>{
+let vnow=1000;const base=Date.parse('2026-01-01T00:00:00Z');const T=new Map();let tid=1,rid=1,rafs=[];
+performance.now=()=>vnow;Date.now=()=>base+vnow;
+window.setTimeout=(fn,ms,...a)=>{const id=tid++;T.set(id,{t:vnow+Math.max(0,+ms||0),fn,a,iv:0});return id};
+window.setInterval=(fn,ms,...a)=>{const id=tid++,iv=Math.max(1,+ms||0);T.set(id,{t:vnow+iv,fn,a,iv});return id};
+window.clearTimeout=window.clearInterval=id=>{T.delete(id)};
+window.requestAnimationFrame=fn=>{const id=rid++;rafs.push([id,fn]);return id};
+window.cancelAnimationFrame=id=>{rafs=rafs.filter(r=>r[0]!==id)};
+const seen=new WeakMap();
+window.__step=ms=>{const target=vnow+ms;
+  for(;;){let nx=null;for(const e of T)if(e[1].t<=target&&(!nx||e[1].t<nx[1].t))nx=e;if(!nx)break;
+    const [id,tm]=nx;vnow=Math.max(vnow,tm.t);if(tm.iv)tm.t+=tm.iv;else T.delete(id);
+    try{typeof tm.fn==='function'?tm.fn(...tm.a):(0,eval)(tm.fn)}catch(e){console.error(e)}}
+  vnow=target;const cb=rafs;rafs=[];for(const [,fn] of cb){try{fn(vnow)}catch(e){console.error(e)}}
+  for(const an of document.getAnimations()){if(!seen.has(an)){seen.set(an,vnow);an.pause()}an.currentTime=vnow-seen.get(an)}
+  return window.__done===true};
+})();"""
+
+
+def capture(html_path, out_video, w=1080, h=1920, fps=30, max_seconds=240, tail=0.0, sim_hz=60,
+            hash="", snap=None, read=None, launch_args=None):
+    """Render a page that sets window.__done to a smooth fps MP4 (no sound). Returns the length in seconds.
+    hash: added to the page URL (e.g. "#replay"). snap: (seconds, png_path) to save one still.
+    read: a JS expression evaluated after the last frame; then returns (seconds, value)."""
+    import shutil, pathlib
+    from playwright.sync_api import sync_playwright
+    enc = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "image2pipe", "-framerate", str(fps), "-c:v", "mjpeg",
+                            "-i", "-", "-c:v", "libx264", "-preset", "veryfast", "-crf", "11", "-pix_fmt", "yuv420p", out_video],
+                           stdin=subprocess.PIPE)
+    sub = max(1, round(sim_hz / fps)); dt = 1000.0 / (fps * sub)
+    frames, done_at = 0, None
+    exe = shutil.which("google-chrome") or shutil.which("chromium") or shutil.which("chrome")
+    with sync_playwright() as p:
+        if exe:
+            b = p.chromium.launch(executable_path=exe, args=launch_args or [])
+        else:
+            try:
+                b = p.chromium.launch(channel="chrome", args=launch_args or [])
+            except Exception:
+                b = p.chromium.launch()
+        pg = b.new_page(viewport={"width": w, "height": h})
+        pg.add_init_script(_VCLOCK)
+        pg.goto(pathlib.Path(html_path).resolve().as_uri() + hash)
+        pg.evaluate("document.fonts.ready.then(()=>1)")
+        pg.wait_for_function("window.__ready!==false", timeout=60000)   # pages may preload pictures first
+        while frames < max_seconds * fps:
+            done = False
+            for _ in range(sub):
+                done = pg.evaluate(f"__step({dt})") or done
+            enc.stdin.write(pg.screenshot(type="jpeg", quality=94))
+            frames += 1
+            if snap and frames == int(snap[0] * fps):
+                pg.screenshot(path=snap[1])
+            if done and done_at is None:
+                done_at = frames
+            if done_at is not None and frames - done_at >= tail * fps:
+                break
+        value = pg.evaluate(read) if read else None
+        b.close()
+    enc.stdin.close(); enc.wait()
+    if enc.returncode:
+        raise RuntimeError("ffmpeg failed while capturing frames")
+    return (frames / fps, value) if read else frames / fps
+
+
+if __name__ == "__main__":
+    theme, secs, out = sys.argv[1], float(sys.argv[2]), sys.argv[3]
+    v = sys.argv[4] if len(sys.argv) > 4 and sys.argv[4] != "-" else None
+    tw = float(sys.argv[5]) if len(sys.argv) > 5 else None
+    write_wav(out, score(theme, secs, v, twist_at=tw))
+    print("wrote", out)

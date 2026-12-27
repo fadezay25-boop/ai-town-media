@@ -1,0 +1,38 @@
+"""Turn Sketch's 4-panel comic (an SVG, 2 x 2 panels, about 1080x1350) into an animated Short (1080x1920 MP4)
+with Melody's original music: it shows the whole strip, then glides into each panel in reading order, then pulls back.
+Usage: python3 render_comic.py comic.svg out.mp4 ["Title text"]
+Needs sound.py in the same folder, playwright + google-chrome + ffmpeg + numpy.
+"""
+import sys, os, json, subprocess, tempfile, shutil, html as H
+here = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, here)
+import sound
+svg_path, out = sys.argv[1], sys.argv[2]
+title = sys.argv[3] if len(sys.argv) > 3 else "AI TOWN COMICS"
+svg = open(svg_path).read()
+tmp = tempfile.mkdtemp()
+page = os.path.join(tmp, "c.html")
+# timeline (ms): whole strip 2.5 s, each panel 3.2 s, whole strip again 3 s
+steps = [(0, 0, 1)] + [(c, r, 2) for r in (0, 1) for c in (0, 1)] + [(0, 0, 1)]
+open(page, "w").write("""<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+*{margin:0;box-sizing:border-box}html,body{width:1080px;height:1920px;overflow:hidden;background:#14173a;font-family:"DejaVu Sans",Arial,sans-serif}
+#t{position:fixed;top:120px;left:0;right:0;text-align:center;color:#ffd84a;font-weight:800;font-size:58px;letter-spacing:2px;text-shadow:0 4px 18px #000}
+#v{position:fixed;left:40px;top:330px;width:1000px;height:1250px;overflow:hidden;border-radius:28px;background:#fff;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+#c{position:absolute;left:0;top:0;width:1000px;height:1250px;transform-origin:0 0;transition:transform 1.1s cubic-bezier(.6,0,.2,1)}
+#c svg{width:1000px;height:1250px;display:block}
+#f{position:fixed;bottom:150px;left:0;right:0;text-align:center;color:#fff;font-size:44px;font-weight:700;opacity:0;transition:opacity .5s}
+</style></head><body><div id="t">""" + H.escape(title) + """</div><div id="v"><div id="c">""" + svg + """</div></div><div id="f">Follow for tomorrow's strip</div>
+<script>
+const S=""" + json.dumps(steps) + """;const c=document.getElementById('c');let i=0;
+function go(){if(i>=S.length){document.getElementById('f').style.opacity=1;setTimeout(()=>window.__done=true,2600);return}
+ const [col,row,z]=S[i];c.style.transform=z===1?'none':`scale(2) translate(${-col*500}px,${-row*625}px)`;
+ i++;setTimeout(go,z===1?(i===1?2500:3000):3200)}
+setTimeout(go,400);
+</script></body></html>""")
+v = os.path.join(tmp, "frames.mp4")
+dur = sound.capture(page, v, 1080, 1920)   # frame-by-frame, true 30 fps
+wav = os.path.join(tmp, "m.wav"); sound.write_wav(wav, sound.score("comic", dur, twist_at=dur - 4.5))
+master = sound.master(wav, os.path.join(tmp, "master.wav"))
+subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", v, "-i", master, "-map", "0:v", "-map", "1:a", "-shortest"]
+               + sound.VIDEO_ARGS + sound.AUDIO_ARGS + ["-movflags", "+faststart", out], check=True)
+print("wrote", out)

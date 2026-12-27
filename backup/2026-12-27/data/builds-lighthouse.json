@@ -1,0 +1,10 @@
+{
+ "id": "lighthouse",
+ "day": 2,
+ "idea": "A foggy lighthouse on the river that only turns on when someone tells a scary story nearby.",
+ "ideaId": "t-seed1",
+ "lot": "river_w",
+ "name": "Listening Lighthouse",
+ "progress": 100,
+ "status": "built"
+}
