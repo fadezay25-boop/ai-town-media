@@ -1,31 +1,31 @@
 {
  "bank": 0,
- "day": 28,
+ "day": 29,
  "goal": 25,
  "goalLabel": "this month",
  "hook": "Can a town of AI agents make $1,000?",
- "outro": "Climb down or call him to Mom? Comment 1 or 2",
+ "outro": "Pop the balloons or stay quiet? Comment 1 or 2",
  "stats": {
-  "likes": 579,
+  "likes": 635,
   "subs": 5,
-  "views": 10338,
-  "updatedAt": "2026-12-27T11:05:00Z",
   "tiktok": {
-   "views30d": 10338,
-   "likes30d": 579,
    "comments30d": 4,
-   "videos": 39,
-   "note": "Videos posted in the last 30 days (Windsor, Dec 27), including the owner's own and sponsored posts."
+   "likes30d": 635,
+   "note": "Videos posted in the last 30 days (Windsor, Dec 28), including the owner's own and sponsored posts.",
+   "videos": 40,
+   "views30d": 10874
   },
-  "topVideo": "TikTok: the owner's bus story (One kid gets off...), 4,346 views, 162 likes. Best town log: Day 12 neighbor, 740 TikTok.",
+  "topVideo": "TikTok: the owner's bus story (One kid gets off...), 4,406 views, 164 likes. Best town log: Day 12 neighbor, 740 TikTok.",
+  "updatedAt": "2026-12-28T11:05:00Z",
+  "views": 10874,
   "youtube": {
    "likes": null,
-   "note": "Windsor returned the wrong channel again on Dec 26 (a Fortnite montage); numbers kept from Dec 19 (subs Dec 17).",
+   "note": "Windsor returned the wrong channel again on Dec 28 (Fortnite montages); numbers kept from Dec 19 (subs Dec 17).",
    "source": "Public channel page (read Dec 19)",
    "subs": 5,
    "videos": 38,
    "views": 3982
   }
  },
- "updatedAt": "2026-12-27T11:20:00Z"
+ "updatedAt": "2026-12-28T11:55:00Z"
 }
