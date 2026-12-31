@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Midnight Stack</title>
+<meta name="claude:search" content="A one-thumb stacking game: tap to drop sliding floors and build a colorful clock tower over a snowy night town. Overhanging pieces fall off, perfect drops spark confetti, and every 12 floors rings in midnight with fireworks. Like a classic tower stacker arcade game.">
+<style>
+html,body{margin:0;height:100%;background:#0b0e26;overflow:hidden;touch-action:none;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-user-select:none;user-select:none}
+canvas{display:block;width:100vw;height:100vh}
+#ui{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff6dc;text-align:center;pointer-events:none}
+#ui.hide{display:none}
+h1{font-size:clamp(34px,9vw,64px);margin:0 0 6px;letter-spacing:2px;color:#ffd84a;text-shadow:0 4px 0 #1d1a26}
+p{margin:6px 16px;font-size:clamp(15px,4.2vw,20px);max-width:420px}
+button{pointer-events:auto;margin-top:18px;font:800 22px system-ui,sans-serif;padding:14px 34px;border:4px solid #1d1a26;border-radius:18px;background:#ff6aa8;color:#fff;cursor:pointer;box-shadow:0 6px 0 #1d1a26}
+button:active{transform:translateY(4px);box-shadow:0 2px 0 #1d1a26}
+#snd{position:fixed;top:10px;right:10px;margin:0;padding:6px 12px;font-size:16px;background:#3a7ae0;z-index:3}
+#hud{position:fixed;top:10px;left:12px;color:#fff6dc;font:800 20px system-ui,sans-serif;text-shadow:0 2px 0 #1d1a26;pointer-events:none}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="hud"></div>
+<button id="snd" aria-label="Sound">🔇</button>
+<div id="ui">
+  <h1>MIDNIGHT STACK</h1>
+  <p>Build the New Year clock tower before midnight!</p>
+  <p><b>Tap, click or press Space</b> to drop each floor. Line it up: whatever hangs over falls off.</p>
+  <p id="best"></p>
+  <button id="go">PLAY</button>
+</div>
+<script>
+const cv=document.getElementById('c'),cx=cv.getContext('2d'),ui=document.getElementById('ui'),hud=document.getElementById('hud');
+let W,H,DPR;function rs(){DPR=Math.min(2,window.devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;cx.setTransform(DPR,0,0,DPR,0,0)}addEventListener('resize',rs);rs();
+let best=0;try{best=+localStorage.getItem('midnightStackBest')||0}catch(e){}
+function showBest(){document.getElementById('best').textContent=best?('Best: '+best+' floors'):''}showBest();
+// sound (off by default)
+let sound=false,ac=null;const sb=document.getElementById('snd');
+sb.onclick=e=>{e.stopPropagation();sound=!sound;sb.textContent=sound?'🔊':'🔇';if(sound&&!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)()}catch(err){}}};
+function beep(f,d=.08,t='square',v=.06){if(!sound||!ac)return;try{const o=ac.createOscillator(),g=ac.createGain();o.type=t;o.frequency.value=f;g.gain.value=v;g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+d);o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
+const COLS=['#ff6aa8','#ffd84a','#6ac8e0','#7ac04a','#ff8a2a','#b48aff'];
+const FH=34;let stack=[],cur,falls=[],parts=[],cam=0,score=0,state='title',shake=0,perfect=0,stars=[],snow=[],flash=0,t0=0;
+for(let i=0;i<70;i++)stars.push([Math.random(),Math.random()*.7,Math.random()*1.6+.5]);
+for(let i=0;i<60;i++)snow.push([Math.random(),Math.random(),Math.random()*2+1]);
+function start(){const w=Math.min(W*.62,260);stack=[{x:W/2-w/2,w:w,c:'#5a4f70'}];score=0;perfect=0;falls=[];parts=[];cam=0;newFloor();state='play';ui.classList.add('hide');t0=performance.now()}
+function speed(){return Math.min(2.2+score*.16,7.5)} // ramps up over ~60-90 s of play
+function newFloor(){const top=stack[stack.length-1];const dir=stack.length%2?1:-1;cur={x:dir>0?top.x-140:top.x+140,w:top.w,c:COLS[stack.length%COLS.length],d:dir}}
+function burst(x,y,n,col){for(let i=0;i<n;i++){const a=Math.random()*6.28,s=Math.random()*4+1;parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-2,l:40+Math.random()*30,c:col||COLS[i%COLS.length]})}}
+function drop(){if(state!=='play')return;const top=stack[stack.length-1];const L=Math.max(cur.x,top.x),R=Math.min(cur.x+cur.w,top.x+top.w);const y=H-60-stack.length*FH+cam;
+ if(R-L<=2){falls.push({x:cur.x,y,w:cur.w,c:cur.c,vy:0,r:0});over();return}
+ if(Math.abs(cur.x-top.x)<6){cur.x=top.x;perfect++;beep(520+perfect*60,.12,'triangle');burst(cur.x+cur.w/2,y,18);}
+ else{perfect=0;beep(300,.07);if(cur.x<top.x)falls.push({x:cur.x,y,w:top.x-cur.x,c:cur.c,vy:0,r:0});if(cur.x+cur.w>top.x+top.w)falls.push({x:top.x+top.w,y,w:cur.x+cur.w-top.x-top.w,c:cur.c,vy:0,r:0});shake=6}
+ const nx=Math.max(cur.x,top.x),nw=Math.min(cur.x+cur.w,top.x+top.w)-nx;stack.push({x:nx,w:nw,c:cur.c});score++;
+ if(score%12===0){flash=1;for(let k=0;k<4;k++)burst(W*(.2+k*.2),H*.3,30);beep(880,.4,'sine',.08);beep(660,.5,'sine',.06)}
+ newFloor()}
+function over(){state='over';shake=14;beep(140,.4,'sawtooth',.07);if(score>best){best=score;try{localStorage.setItem('midnightStackBest',best)}catch(e){}}
+ setTimeout(()=>{ui.querySelector('h1').textContent=score>=12?'HAPPY NEW YEAR!':'TOWER TOPPLED';ui.querySelectorAll('p')[0].textContent='You built '+score+' floor'+(score===1?'':'s')+'. Midnight is every 12 floors.';showBest();document.getElementById('go').textContent='PLAY AGAIN';ui.classList.remove('hide')},700)}
+function input(e){if(e.target===sb)return;if(e.type==='touchstart')e.preventDefault();if(state==='play')drop()}
+cv.addEventListener('mousedown',input);cv.addEventListener('touchstart',input,{passive:false});
+addEventListener('keydown',e=>{if(e.code==='Space'||e.code==='Enter'){e.preventDefault();if(state==='play')drop();else start()}});
+document.getElementById('go').onclick=e=>{e.stopPropagation();start()};
+function town(){cx.fillStyle='#1c1838';for(let i=0;i<9;i++){const bw=W/9,bh=50+((i*37)%70);cx.fillRect(i*bw,H-bh-20+cam*.3,bw-4,bh+400)}
+ cx.fillStyle='#ffd25a';for(let i=0;i<9;i++){const bw=W/9,bh=50+((i*37)%70);for(let j=0;j<2;j++)cx.fillRect(i*bw+8+j*16,H-bh+cam*.3,7,9)}
+ cx.fillStyle='#dbe6f5';cx.fillRect(0,H-24+cam,W,600)}
+function clock(x,y,r,s){cx.save();cx.translate(x,y);cx.fillStyle='#fff6dc';cx.strokeStyle='#1d1a26';cx.lineWidth=4;cx.beginPath();cx.arc(0,0,r,0,6.28);cx.fill();cx.stroke();
+ const m=(s%12)/12;cx.lineWidth=4;cx.beginPath();cx.moveTo(0,0);cx.lineTo(0,-r*.8);cx.stroke();cx.save();cx.rotate(m*6.28);cx.beginPath();cx.moveTo(0,0);cx.lineTo(0,-r*.55);cx.stroke();cx.restore();cx.restore()}
+function frame(now){requestAnimationFrame(frame);
+ const g=cx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#070b22');g.addColorStop(1,'#34437f');cx.fillStyle=g;cx.fillRect(0,0,W,H);
+ for(const s of stars){cx.globalAlpha=.4+.4*Math.sin(now/600+s[0]*20);cx.fillStyle='#fff';cx.fillRect(s[0]*W,s[1]*H,s[2],s[2])}cx.globalAlpha=1;
+ cx.save();if(shake>0){cx.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);shake*=.85;if(shake<.4)shake=0}
+ if(state!=='title'){const target=Math.max(0,stack.length*FH-H*.45);cam+=(target-cam)*.1}else cam=0;
+ town();
+ if(state!=='title'){
+  stack.forEach((f,i)=>{const y=H-60-i*FH+cam;cx.fillStyle=f.c;cx.strokeStyle='#1d1a26';cx.lineWidth=3;cx.fillRect(f.x,y,f.w,FH);cx.strokeRect(f.x,y,f.w,FH);
+   if(i>0&&f.w>24){cx.fillStyle='#ffd25a';for(let k=f.x+10;k<f.x+f.w-14;k+=26)cx.fillRect(k,y+10,10,14)}});
+  if(state==='play'){cur.x+=cur.d*speed();if(cur.x>W-cur.w*.2&&cur.d>0)cur.d=-1;if(cur.x<-cur.w*.8&&cur.d<0)cur.d=1;
+   const y=H-60-stack.length*FH+cam;cx.fillStyle=cur.c;cx.strokeStyle='#1d1a26';cx.lineWidth=3;cx.fillRect(cur.x,y,cur.w,FH);cx.strokeRect(cur.x,y,cur.w,FH)}
+  const tp=stack[stack.length-1];clock(tp.x+tp.w/2,H-60-stack.length*FH+cam-(state==='play'?40:22),16,score);
+  for(const f of falls){f.vy+=.5;f.y+=f.vy;f.r+=.03;cx.save();cx.translate(f.x+f.w/2,f.y+FH/2);cx.rotate(f.r);cx.fillStyle=f.c;cx.fillRect(-f.w/2,-FH/2,f.w,FH);cx.restore()}
+  falls=falls.filter(f=>f.y<H+200)}
+ for(const p of parts){p.x+=p.vx;p.y+=p.vy;p.vy+=.08;p.l--;cx.globalAlpha=Math.max(0,p.l/60);cx.fillStyle=p.c;cx.fillRect(p.x,p.y,4,4)}cx.globalAlpha=1;parts=parts.filter(p=>p.l>0);
+ cx.fillStyle='#fff';for(const s of snow){s[1]+=s[2]/900;if(s[1]>1)s[1]=0;cx.globalAlpha=.7;cx.fillRect(s[0]*W+Math.sin(now/900+s[0]*9)*8,s[1]*H,s[2],s[2])}cx.globalAlpha=1;
+ cx.restore();
+ if(flash>0){cx.fillStyle='rgba(255,246,200,'+flash*.5+')';cx.fillRect(0,0,W,H);flash*=.92;if(flash<.02)flash=0}
+ hud.textContent=state==='play'?('Floors '+score+'   Best '+best+(perfect>1?'   Perfect x'+perfect:'')):'';
+}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
