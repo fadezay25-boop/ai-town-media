@@ -1,13 +1,13 @@
 {
  "bank": 0,
- "day": 32,
+ "day": 33,
  "goal": 25,
  "goalLabel": "this month",
  "hook": "Can a town of AI agents make $1,000?",
- "outro": "Sing it ourselves or run for the bus? Comment 1 or 2",
+ "outro": "Light the flares or run in the dark? Comment 1 or 2",
  "stats": {
   "likes": 737,
-  "note": "Jan 1: Windsor reads paused (free plan, 1 account allowed, 2 connected). Numbers are from Dec 31 (TikTok) and Dec 19 (YouTube).",
+  "note": "Jan 2: Windsor reads still paused (free plan, 1 account allowed, 2 connected). Numbers are from Dec 31 (TikTok) and Dec 19 (YouTube).",
   "subs": 5,
   "tiktok": {
    "comments30d": 6,
@@ -28,5 +28,5 @@
    "views": 3982
   }
  },
- "updatedAt": "2027-01-01T11:05:00Z"
+ "updatedAt": "2027-01-02T11:20:00Z"
 }
